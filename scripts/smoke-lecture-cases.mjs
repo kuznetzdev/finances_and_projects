@@ -274,7 +274,12 @@ try{
  assert.match(page.url(),/collection=exam/);
  await page.reload({waitUntil:'networkidle'});
  assert.equal(await page.locator('#bank-select option').count(),68,'exam selection persists through refresh');
- await page.locator('[data-case-collection="all"]').click();
+ // Collection links perform a full navigation. Wait for the new URL and the bank's rendered selector before counting its options.
+ await Promise.all([
+  page.waitForURL(url=>url.searchParams.get('collection')==='all',{waitUntil:'domcontentloaded'}),
+  page.locator('[data-case-collection="all"]').click()
+ ]);
+ await page.locator('#bank-select').waitFor({state:'visible'});
  assert.equal(await page.locator('#bank-select option').count(),179,'all collection restores all bank tasks');
  assert.equal(await page.locator('[data-case-collection="all"]').getAttribute('aria-current'),'true');
  assert.equal(await page.locator('#bank-group').inputValue(),'Все направления');
