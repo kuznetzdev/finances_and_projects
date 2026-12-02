@@ -62,18 +62,6 @@
         <div class="topbar-right"><button type="button" id="theme-toggle" class="icon-action" aria-label="Сменить цветовую тему" title="Сменить тему"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-theme"></use></svg></button></div>
       </header>
       <main class="exam-main" id="content" tabindex="-1">
-  <nav class="exam-section-nav exam-dock" aria-label="Режим подготовки к зачету">
-      <a href="./exam-theory.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg><span>Теория <small>100</small></span></a>
-      <a href="./exam-solutions.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4 2 2 4-4"/></svg><span>Разборы <small>55</small></span></a>
-      <a href="./?page=practice&amp;mode=bank&amp;collection=exam"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12M7 12h6M7 16h6"/></svg><span>Банк задач</span></a>
-    <details class="exam-topic-menu">
-      <summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg><span>Темы</span></summary>
-      <div class="exam-topic-panel">
-        <div class="exam-topic-panel-head"><strong>Навигация по материалам</strong><a href="#practice-tools">Поиск</a></div>
-        <nav class="exam-topic-nav" id="practice-nav" aria-label="Тематические блоки"></nav>
-      </div>
-    </details>
-  </nav>
     <div class="page-intro exam-intro">
       <p class="eyebrow">ПРАКТИКА · 55 ЗАДАЧ · 9 БЛОКОВ</p>
       <h1>Решенные задачи к зачету</h1>
@@ -86,6 +74,18 @@
       <input id="practice-search" type="search" class="search-input" placeholder="Например: 47, WACC, реальные опционы" autocomplete="off">
       <div class="exam-controls"><span id="practice-count" role="status" aria-live="polite">55 из 55 задач</span><div><button type="button" id="practice-expand" class="button secondary">Раскрыть все</button> <button type="button" id="practice-collapse" class="button secondary">Свернуть все</button></div></div>
     </div>
+  <nav class="exam-section-nav exam-dock" aria-label="Режим подготовки к зачету">
+      <a href="./exam-theory.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg><span>Теория <small>100</small></span></a>
+      <a href="./exam-solutions.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4 2 2 4-4"/></svg><span>Разборы <small>55</small></span></a>
+      <a href="./?page=practice&amp;mode=bank&amp;collection=exam"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12M7 12h6M7 16h6"/></svg><span>Банк задач</span></a>
+    <details class="exam-topic-menu">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg><span>Темы</span></summary>
+      <div class="exam-topic-panel">
+        <div class="exam-topic-panel-head"><strong>Навигация по материалам</strong><a href="#practice-tools">Поиск</a></div>
+        <nav class="exam-topic-nav" id="practice-nav" aria-label="Тематические блоки"></nav>
+      </div>
+    </details>
+  </nav>
 
     <details class="exam-guide"><summary>Правила расчета и обозначения</summary><div class="exam-answer">
       <p>Денежные суммы приведены в единицах условия; ставки налога берем из каждой задачи. При отсутствии данных об изменении операционного оборотного капитала принимаем его равным нулю. Денежные потоки относятся к концу года, если не указано иное.</p>
