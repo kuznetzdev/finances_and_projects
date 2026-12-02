@@ -94,3 +94,9 @@
   .exam-result-table{font-size:12px}
   .exam-result-table th,.exam-result-table td{padding:7px 8px}
 }
+
+/* Consistent math typography and contained overflow in exam practice. */
+.exam-calc-equation .financial-formula{font-weight:500}
+.exam-calc-equation .math-left{font-weight:650}
+.exam-calc-linear sub,.exam-calc-linear sup,.exam-steps sub,.exam-steps sup{font-size:.75em;line-height:0}
+@media(max-width:520px){.exam-calc-equation .financial-formula{font-size:14px}.exam-calc-linear{font-size:14px}}

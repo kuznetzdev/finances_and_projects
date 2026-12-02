@@ -82,7 +82,7 @@ const selected={
 const notes={
   "2": "Используем фактически поступившие и уплаченные суммы; отдельный платеж НДС не задан.",
   "4": "Основной вариант (запасы сырья): валовая прибыль = 1 150. Если запасами являются готовые товары с уже включенной амортизацией, себестоимость = 1 250, валовая прибыль = 1 250, EBITDA = 1 050; выручка в обоих вариантах = 2 500.",
-  "5": "Налоговый щит линейного метода = 60 млн, ускоренного = 120 млн; преимущество в первом году = 60 млн. Принят годовой шаг начисления амортизации.",
+  "5": "Основной ответ при годовом шаге: 300 и 600 млн; при ежемесячном пересчете остатка по примеру лекции ускоренная амортизация равна 501,35 млн, щит 100,27 млн. Периодичность в условии не задана.",
   "8": "Корректировка прибыли от продажи ОС = −40 млн; рост дебиторской задолженности = −200 млн. Поступление 100 млн от продажи отражается в CFI.",
   "10": "Без долга ROE = 20%; долг добавляет 8 процентных пунктов после налога.",
   "11": "Рост стоимости кредита с 12% до 22% делает эффект рычага отрицательным.",
@@ -104,7 +104,7 @@ const notes={
   "44": "Приоритет: внутренние средства → долг → выпуск акций. Нераспределенная прибыль предполагается доступной в денежной форме.",
   "45": "Основной вариант предполагает распределение 500 акционерам. Если средства остаются на счете, Equity = 1 316,67; операционный EV при этом не увеличивается на остаток денег.",
   "46": "EV после объявления и после выкупа = 825; долг до размещения = 0, после размещения = 300.",
-  "47": "EV после объявления = Equity = 1 176,67. После финансирования проекта Equity не меняется: заемные 400 создают актив с PV 430 (при инвестиции всех 400).",
+  "47": "При допущении бессрочного долга и полного налогового щита EV после объявления = Equity = 1 176,67. После финансирования проекта Equity не меняется: заемные 400 создают актив с PV 430 (при инвестиции всех 400).",
   "48": "Прирост стоимости = 35 млн: в заданной модели объявить долг выгодно.",
   "49": "EV на всех трех этапах = 1 500; после размещения долг = 200. Без налогов при предпосылках M&M общая стоимость не меняется.",
   "50": "Целевая Re после объявления — прогноз, не фактическая новая структура. WACC снижается на 0,675 п.п.",
@@ -151,22 +151,44 @@ function formattedValue(check){
   return number(check.answer,check.unit)+(check.unit==='%'?'%':check.unit?' '+check.unit:'');
 }
 
+// Keep a single financial notation throughout the reading view. The original numeric data is unchanged.
+const symbolNames={Re:'R_e',Rf:'R_f',Ru:'R_u',Kd:'K_d',Ke:'K_e',Re0:'R_(e,0)',WACC0:'WACC_0',VU:'V_U',VL:'V_L',βL:'β_L',βU:'β_U',βD:'β_D',Pnet:'P_(net)',CFt:'CF_t',FCFFt:'FCFF_t'};
+function normalizeSymbols(text){
+  return text.replace(/(?<![\p{L}\p{N}_])(?:Re0|WACC0|Re|Rf|Ru|Kd|Ke|VU|VL|βL|βU|βD|Pnet|CFt|FCFFt)(?![\p{L}\p{N}_])/gu,m=>symbolNames[m])
+    .replace(/(?<![\p{L}\p{N}_])(FCFF|FCFE|CF|NPV|EV|TV|PV|I|D|P)([0-9]+)(?![\p{L}\p{N}_])/gu,'$1_$2');
+}
 function notation(escapedText){
-  return escapedText
+  return normalizeSymbols(escapedText)
+    .replace(/_\(([^()]+)\)|_([\p{L}\p{N}]+)/gu,(_,group,token)=>'<sub>'+(group||token)+'</sub>')
     .replace(/\^\(([^()]+)\)/g,'<sup>$1</sup>')
     .replace(/\^([−-]?\d+(?:[,.]\d+)?|[A-Za-z])/g,'<sup>$1</sup>')
-    .replace(/Σ\(([a-zA-Z]=\d+\.\.[a-zA-Z0-9]+)\)/g,'∑<sub>$1</sub>');
+    .replace(/Σ\(([a-zA-Z]=\d+(?:\.\.|…)\d+)\)/g,'∑<sub>$1</sub>');
 }
 
 function formula(expression){
-  const value=String(expression ?? '').trim();
+  const value=normalizeSymbols(String(expression ?? '').trim());
   if(!value)return '';
-  // For summation and explanatory expressions, preserve the exact linear notation.
-  // For ordinary equations, reuse the trainer's fraction / exponent formatter.
-  if(!/[Σ∑;→]/.test(value)&&/[\/^]/.test(value)){
+  if(!/[Σ∑→]/.test(value)&&/[\/^]/.test(value)){
     return '<div class="exam-calc-equation">'+formulaMarkup(value,escape)+'</div>';
   }
   return '<div class="exam-calc-linear">'+notation(escape(value))+'</div>';
+}
+
+// Additional requested final results that were previously only in the explanations.
+function additionalAnswers(n,checks){
+  const v=i=>checks[i].answer;
+  const a=(label,answer,unit='млн')=>({label,answer,unit});
+  switch(n){
+    case 4:return [a('Валовая прибыль',v(0)-v(1))];
+    case 5:return [a('Налоговая экономия при линейном методе',v(0)*.2),a('Дополнительная экономия при годовом шаге',v(2)-v(0)*.2)];
+    case 8:return [a('Корректировка прибыли от продажи ОС',-v(0)),a('Корректировка по дебиторской задолженности',-200)];
+    case 33:return [a('Погашение тела долга',0),a('Долг на конец первого года',2800+v(2))];
+    case 41:return [a('Equity до привлечения долга',v(0)),a('WACC до привлечения долга',12,'%')];
+    case 48:return [a('Прирост стоимости',v(1)-v(0))];
+    case 50:return [a('Изменение WACC',v(3)-v(2),'п.п.')];
+    case 53:return [a('Стоимость права ожидания относительно отказа сегодня',v(5)-Math.max(0,v(3)),'ден. ед.')];
+    default:return [];
+  }
 }
 
 function debtRows(config){
@@ -207,7 +229,7 @@ function supplementalTable(n,checks){
 
 function renderTask(item,checks){
   const n=Number(item.id.slice(-2)),title=item.title.replace(/^№\d+\.\s*/,'');
-  const answers=(selected[n]||checks.map((_,i)=>i)).map(i=>checks[i]);
+  const answers=[...(selected[n]||checks.map((_,i)=>i)).map(i=>checks[i]),...additionalAnswers(n,checks)];
   const result=answers.map(c=>'<div class="exam-result"><dt>'+escape(c.label)+'</dt><dd>'+escape(formattedValue(c))+'</dd></div>').join('');
   const calculations=checks.map(c=>'<div class="exam-calculation"><h4>'+escape(c.label)+'</h4>'+formula(c.hint.levels[1])+'<p class="exam-calc-label">Подстановка</p>'+formula(c.hint.levels[2])+'<p class="exam-calc-result"><strong>Результат: '+escape(formattedValue(c))+'</strong></p></div>').join('');
   return '<details class="exam-question exam-task" id="task-'+n+'" data-number="'+n+'"><summary><span class="exam-qnum">'+n+'.</span><span>'+escape(title)+'</span></summary><div class="exam-answer"><h3>Условие</h3><div class="exam-statement">'+item.conditionHtml+'</div><h3>Пошаговое решение</h3><ol class="exam-steps">'+item.steps.map(s=>'<li>'+notation(s)+'</li>').join('')+'</ol>'+supplementalTable(n,checks)+'<h3>Ответ</h3><dl class="exam-results">'+result+'</dl>'+(notes[n]?'<p class="exam-note">'+escape(notes[n])+'</p>':'')+'<details class="exam-calculations"><summary>Формулы, подстановки и контрольные значения ('+checks.length+')</summary><div class="exam-calculation-list">'+calculations+'</div></details><p class="exam-ref">Основа: '+escape(item.source)+'</p><p class="exam-task-links"><a href="./?page=practice&amp;mode=bank&amp;collection=exam&amp;case='+escape(item.id)+'">Решить самостоятельно в тренажере</a> · <a href="#task-'+n+'">Ссылка на задачу '+n+'</a></p></div></details>';

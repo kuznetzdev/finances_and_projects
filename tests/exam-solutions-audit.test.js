@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {EXAM_CASES,EXAM_CHECKS,buildSolutionsMarkup} from '../site/features/exam-solutions.js';
+const {sections}=buildSolutionsMarkup(EXAM_CASES,EXAM_CHECKS);
+const task=n=>sections.split('id="task-'+n+'"')[1].split(/<details class="exam-question exam-task"|<\/section>/)[0];
+test('NPV renders indexed cash flows and investment',()=>{assert.match(task(16),/CF<sub>1<\/sub>/);assert.match(task(16),/I<sub>0<\/sub>/)});
+test('gross profit is explicit in final results',()=>assert.match(task(4),/<dt>Валовая прибыль<\/dt><dd>1[\s\u00a0\u202f]150/));
+test('annual and monthly reducing balance are distinguished',()=>assert.match(task(5),/501,35/));
+test('cash flow adjustments are explicitly negative',()=>{assert.match(task(8),/<dt>Корректировка прибыли от продажи ОС<\/dt><dd>−40/);assert.match(task(8),/<dt>Корректировка по дебиторской задолженности<\/dt><dd>−200/)});
+test('project financing makes the perpetual debt assumption explicit',()=>assert.match(task(47),/бессрочн|вечн/));
+test('deferral option appears as standalone right in results',()=>assert.match(task(53),/<dt>Стоимость права ожидания относительно отказа сегодня<\/dt><dd>206,61/));
+test('search precedes topic list on desktop and mobile',()=>{const html=readFileSync(new URL('../site/exam-solutions.html',import.meta.url),'utf8');assert.ok(html.indexOf('id="practice-tools"')<html.indexOf('id="practice-nav"'))});
