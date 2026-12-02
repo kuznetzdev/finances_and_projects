@@ -49,3 +49,48 @@
 .exam-source-list p{margin:4px 0}
 .exam-source-list li:target{outline:2px solid var(--forest);outline-offset:3px}
 @media(max-width:520px){.exam-topic-nav{grid-template-columns:1fr}.exam-question summary,.exam-guide summary{padding:12px}.exam-answer{padding:0 12px 12px}.exam-guide dl{grid-template-columns:1fr}.exam-guide dd{margin-bottom:6px}.exam-top{font-size:12px}.exam-main{padding-top:20px}.exam-topic h2{font-size:23px}}
+
+/* Shared theory/practice navigation and solved assignments. */
+.exam-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:22px 0 12px}
+.exam-section-nav a{display:flex;align-items:center;justify-content:center;padding:12px 10px;min-height:48px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:14px;font-weight:700;text-align:center;line-height:1.4;text-decoration:none!important}
+.exam-section-nav a[aria-current="page"]{border:2px solid var(--forest);background:var(--paper2);color:var(--forest)}
+.exam-section-nav a:hover{border-color:var(--forest);text-decoration:underline!important}
+.exam-task .exam-answer h3{margin:19px 0 7px;font-size:15px;color:var(--forest)}
+.exam-statement{padding:2px 12px;background:var(--paper2);border-radius:8px}
+.exam-steps{padding-left:24px;margin:8px 0 18px;font-size:14px}
+.exam-steps li{padding-left:3px;margin:8px 0}
+.exam-steps li::marker{color:var(--forest);font-weight:700}
+.exam-steps p{margin:0}
+.exam-task sup,.exam-task sub{font-size:.75em}
+.exam-results{margin:8px 0 14px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--paper2)}
+.exam-result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:9px 12px;font-size:14px}
+.exam-result+.exam-result{border-top:1px solid var(--line)}
+.exam-result dt{min-width:0}
+.exam-result dd{margin:0;text-align:right;color:var(--forest);font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exam-table-scroll{max-width:100%;overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px}
+.exam-result-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.exam-result-table caption{padding:9px 10px;text-align:left;background:var(--paper2);font-weight:700;color:var(--forest)}
+.exam-result-table th,.exam-result-table td{padding:8px 10px;border-top:1px solid var(--line);text-align:right}
+.exam-result-table th:first-child{text-align:left}
+.exam-result-table thead th{font-weight:700;background:var(--paper2);white-space:normal}
+.exam-result-table tbody th{font-weight:600}
+.exam-calculations{margin:14px 0;border:1px solid var(--line);border-radius:9px}
+.exam-task .exam-calculations>summary{display:list-item;list-style:revert;padding:10px 12px;font-size:13px}
+.exam-task .exam-calculations>summary::-webkit-details-marker{display:revert}
+.exam-task .exam-calculations>summary::after{content:none}
+.exam-calculation-list{padding:0 12px 12px}
+.exam-calculation{padding:12px 0;border-top:1px solid var(--line)}
+.exam-calculation h4{font-size:14px;margin:0 0 7px}
+.exam-calc-equation,.exam-calc-linear{max-width:100%;padding:8px 10px;border-radius:6px;background:var(--paper2);overflow-x:auto;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.7}
+.exam-calc-equation .financial-formula{font-size:16px;min-width:0}
+.exam-task .exam-calc-label{color:var(--muted);font-size:12px;margin:8px 0 3px}
+.exam-task .exam-calc-result{margin:7px 0 0;color:var(--forest)}
+.exam-task-links{font-size:13px}
+@media(max-width:520px){
+  .exam-section-nav a{font-size:12px;padding:8px;min-height:48px}
+  .exam-result{grid-template-columns:minmax(0,1fr);gap:2px}
+  .exam-result dd{text-align:left}
+  .exam-steps{padding-left:20px}
+  .exam-result-table{font-size:12px}
+  .exam-result-table th,.exam-result-table td{padding:7px 8px}
+}

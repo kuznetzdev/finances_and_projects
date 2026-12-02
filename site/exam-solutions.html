@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153c3b">
+  <meta name="description" content="55 решенных задач к зачету по финансам и оценке проектов: исходные условия, пошаговые расчеты, формулы и ответы.">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./interaction.css">
+  <link rel="stylesheet" href="./exam-theory.css">
+  <title>К зачету · 55 решенных задач · ФинПрактика</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('finpraktika.theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
+</head>
+<body class="exam-page">
+  <header class="exam-top"><a href="./" class="exam-back">← ФинПрактика · к тренажеру</a><span>Подготовка к зачету · практика</span></header>
+  <main class="exam-main">
+    <div class="exam-intro">
+      <p class="eyebrow">ПРАКТИКА · 55 ЗАДАЧ · 9 БЛОКОВ</p>
+      <h1>Решенные задачи к зачету</h1>
+      <p>Все задачи №1–55 из двух учебных заданий: условие, пошаговый разбор, ответ, расчетные формулы и проверочные значения. В сложных задачах приведены таблицы обслуживания долга и этапов размещения.</p>
+      <p class="exam-disclaimer">Учебные решения по материалам курса. Это не официальный ключ преподавателя. Исходные ставки и нумерация сохранены.</p>
+    </div>
+    <nav class="exam-section-nav" aria-label="Разделы подготовки"><a href="./exam-theory.html">Теория · 100 вопросов</a><a href="./exam-solutions.html" aria-current="page">Практика · 55 решенных задач</a></nav>
+    <nav class="exam-topic-nav" id="practice-nav" aria-label="Тематические блоки"></nav>
+    <details class="exam-guide"><summary>Правила расчета и обозначения</summary><div class="exam-answer">
+      <p>Денежные суммы приведены в единицах условия; ставки налога берем из каждой задачи. При отсутствии данных об изменении операционного оборотного капитала принимаем его равным нулю. Денежные потоки относятся к концу года, если не указано иное.</p>
+      <p>FCFF дисконтируется по WACC, FCFE — по Re. При DCF терминальная стоимость определяется на конец прогнозного периода; Equity = EV − чистый долг. В LBO проценты начисляются на остаток долга на начало года, затем из FCF погашается тело.</p>
+      <p>В задачах M&amp;M отдельно рассматриваются объявление, фактическое размещение долга и использование полученных средств. Формулы M&amp;M применяются при их модельных предпосылках. В реальных опционах условная инвестиция производится только в выгодном сценарии; используется упрощенное дисконтирование по заданному WACC.</p>
+      <p>Итоговые суммы округлены до двух знаков, проценты до трех, коэффициенты до четырех. Промежуточные расчеты в исходных решениях могут содержать больше знаков. Дополнительные предположения отмечены непосредственно в задачах.</p>
+      <p><a href="./exam-theory.html">Развернутые определения и теоретические формулы</a></p>
+    </div></details>
+    <div class="exam-tools" id="practice-tools" hidden>
+      <label for="practice-search">Поиск по номеру, условию или решению</label>
+      <input id="practice-search" type="search" class="search-input" placeholder="Например: 47, WACC, реальные опционы" autocomplete="off">
+      <div class="exam-controls"><span id="practice-count" role="status" aria-live="polite">55 из 55 задач</span><div><button type="button" id="practice-expand" class="button secondary">Раскрыть все</button> <button type="button" id="practice-collapse" class="button secondary">Свернуть все</button></div></div>
+    </div>
+    <p id="practice-loading" role="status">Загрузка учебных разборов…</p>
+    <noscript><p>Для отображения задач требуется JavaScript. Откройте страницу в браузере с включенным JavaScript.</p></noscript>
+    <p id="practice-empty" hidden>Ничего не найдено. Попробуйте другой номер или термин.</p>
+    <div id="practice-content"></div>
+    <p class="exam-disclaimer"><a href="./exam-theory.html">100 теоретических вопросов</a> · <a href="./?page=practice&amp;mode=bank&amp;collection=exam">Банк задач к зачету</a> · <a href="https://github.com/kuznetzdev/finances_and_projects">Репозиторий</a></p>
+  </main>
+  <script type="module">
+    import {initSolutions} from './features/exam-solutions.js';
+    try { initSolutions(); } catch(error) {
+      document.getElementById('practice-loading').textContent = 'Не удалось отобразить задачи. Обновите страницу или откройте банк задач по ссылке ниже.';
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
