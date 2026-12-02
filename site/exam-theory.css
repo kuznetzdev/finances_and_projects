@@ -1,0 +1,50 @@
+/* Exam materials: isolated styles; the trainer's existing layout remains unchanged. */
+.exam-prep-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px clamp(14px,4.6vw,74px) 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper2);color:var(--ink);font-size:13px;line-height:1.4}
+.exam-prep-shortcut strong{color:var(--forest);display:block;font-size:14px}
+.exam-prep-shortcut:hover{border-color:var(--forest);text-decoration:none}
+.exam-prep-shortcut .exam-shortcut-arrow{flex:none;font-size:19px;color:var(--forest)}
+.exam-page{line-height:1.65}
+.exam-page [hidden]{display:none!important}
+.exam-page a:not(.exam-topic-nav a){text-decoration:underline;text-underline-offset:3px}
+.exam-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(16px,5vw,60px);background:#153c3b;color:#f4f7ed;font-size:13px;flex-wrap:wrap}
+.exam-main{max-width:960px;padding:30px clamp(16px,4vw,44px) 60px}
+.exam-intro h1{font:normal clamp(34px,5vw,52px)/1.15 Georgia,serif;letter-spacing:-1px;margin:12px 0}
+.exam-intro p{margin:8px 0}
+.exam-disclaimer,.exam-ref{color:var(--muted);font-size:12px}
+.exam-topic-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
+.exam-topic-nav a{display:flex;flex-direction:column;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;font-weight:650;line-height:1.4}
+.exam-topic-nav a:hover{border-color:var(--forest)}
+.exam-topic-nav a span{color:var(--forest);font-size:12px}
+.exam-guide,.exam-question{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:10px 0}
+.exam-guide summary,.exam-question summary{padding:15px 17px;cursor:pointer;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.exam-question summary{display:flex;gap:9px;align-items:baseline;list-style:none}
+.exam-question summary::-webkit-details-marker{display:none}
+.exam-question summary::after{content:'+';font-weight:700;font-size:20px;margin-left:auto;color:var(--forest);flex:none}
+.exam-question[open] summary::after{content:'−'}
+.exam-qnum{color:var(--forest);font-weight:750;min-width:32px;flex:none}
+.exam-page summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.exam-question:target{border-color:var(--forest)}
+.exam-answer{padding:0 17px 15px 17px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.exam-answer p{font-size:14px;margin:11px 0}
+.exam-answer .exam-core{font-size:15px;font-weight:600}
+.exam-formula{background:var(--paper2);border-left:3px solid var(--forest);border-radius:6px;padding:11px 13px;line-height:1.7;font-size:15px;font-family:Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.exam-formula-line+ .exam-formula-line{margin-top:4px}
+.exam-formula sub,.exam-formula sup{font-size:.75em;line-height:0}
+.exam-note{padding:9px 12px;border-left:2px solid var(--accent);background:var(--bg)}
+.exam-answer .exam-ref{font-size:12px}
+.exam-guide dl{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:6px 15px;font-size:13px}
+.exam-guide dt{font-weight:700}
+.exam-guide dd{margin:0}
+.exam-tools{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin:22px 0}
+.exam-tools label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+.exam-tools input{width:100%;min-width:0}
+.exam-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.exam-controls button{min-height:38px;padding:0 12px}
+.exam-topic,.exam-question,.exam-source-list li{scroll-margin-top:16px}
+.exam-topic h2,.exam-sources h2{font:normal 27px/1.25 Georgia,serif;margin:32px 0 15px}
+.exam-block h3,.exam-sources h3{font-size:15px;color:var(--forest);margin:18px 0 8px}
+.exam-source-list{list-style:none;padding:0;font-size:13px}
+.exam-source-list li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.exam-source-list p{margin:4px 0}
+.exam-source-list li:target{outline:2px solid var(--forest);outline-offset:3px}
+@media(max-width:520px){.exam-prep-shortcut{margin:9px 14px 0;padding:9px 12px;font-size:12px}.exam-prep-shortcut strong{font-size:13px}.exam-topic-nav{grid-template-columns:1fr}.exam-question summary,.exam-guide summary{padding:12px}.exam-answer{padding:0 12px 12px}.exam-guide dl{grid-template-columns:1fr}.exam-guide dd{margin-bottom:6px}.exam-top{font-size:12px}.exam-main{padding-top:20px}.exam-topic h2{font-size:23px}}
