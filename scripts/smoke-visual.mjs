@@ -280,7 +280,7 @@ try{
  assert.ok(theoryFit.doc<=theoryFit.view+4,'mobile exam page overflow '+JSON.stringify(theoryFit));
  await mob.screenshot({path:'artifacts/visual-exam-theory-mobile.png'});
  await mob.locator('.exam-back').click();
- await mob.waitForURL(origin);
+ await mob.waitForURL(url=>url.pathname===new URL(origin).pathname);
  assert.ok(await mob.locator('.topbar .exam-prep-shortcut').isVisible());
  await mobile.close();
  assert.deepEqual(errors,[],'browser errors');
