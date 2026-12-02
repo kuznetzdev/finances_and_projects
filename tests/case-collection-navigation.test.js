@@ -21,3 +21,13 @@ test('exam collection consists of 55 exam tasks plus 13 previously prepared task
  assert.equal(exam.filter(x=>x.id.startsWith('PREP26-')).length,13);
  assert.equal(CASE_BANK.length,179);
 });
+
+test('the current exam materials are identified as corporate finance across navigation and bank',()=>{
+ for(const file of ['index.html','exam-theory.html','exam-solutions.html']){
+  const html=readFileSync(new URL('../site/'+file,import.meta.url),'utf8');
+  assert.match(html,/<span>Корпфин<small>К зачету/);
+  assert.match(html,/aria-label="Корпфин: подготовка к зачету"/);
+  if(file!=='index.html')assert.match(html,/<h1>Корпфин:/);
+ }
+ assert.match(ui,/>Корпфин · к зачету <small>/);
+});
