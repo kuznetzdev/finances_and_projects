@@ -1,9 +1,4 @@
-/* Exam materials: isolated styles; the trainer's existing layout remains unchanged. */
-.exam-prep-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border:1px solid var(--forest);border-radius:8px;background:var(--paper2);color:var(--forest);font-size:13px;font-weight:750;white-space:nowrap;line-height:1.2;flex:none}
-.exam-prep-shortcut:hover{background:var(--paper);text-decoration:underline}
-@media(max-width:1100px){.exam-shortcut-count{display:none}}
-@media(max-width:780px){.topbar-right{gap:6px}.exam-prep-shortcut{padding:0 9px;font-size:12px}}
-@media(max-width:420px){.topbar{padding:0 10px;gap:5px}.mobile-brand{font-size:14px;gap:5px;white-space:nowrap}.mobile-mark{width:28px;height:28px;flex:none}.topbar-right{gap:5px;flex:none}.topbar-right .icon-action{min-width:34px;width:34px;min-height:36px;height:36px}.exam-prep-shortcut{min-height:36px;padding:0 6px;font-size:12px}}
+/* Exam materials and shared navigation, using the existing theme tokens. */
 .exam-page{line-height:1.65}
 .exam-page [hidden]{display:none!important}
 .exam-page a:not(.exam-topic-nav a){text-decoration:underline;text-underline-offset:3px}
@@ -100,3 +95,176 @@
 .exam-calc-equation .math-left{font-weight:650}
 .exam-calc-linear sub,.exam-calc-linear sup,.exam-steps sub,.exam-steps sup{font-size:.75em;line-height:0}
 @media(max-width:520px){.exam-calc-equation .financial-formula{font-size:14px}.exam-calc-linear{font-size:14px}}
+
+/* Shared navigation: a persistent, rounded dock with reserved content space. */
+:root { --dock-offset: 10px; --dock-height: 64px; }
+.sidebar {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sidebar .exam-prep-shortcut {
+  margin-top: 8px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff30;
+  color: #e3efc9;
+  min-height: 55px;
+}
+.sidebar .exam-prep-shortcut:hover { background: #ffffff18; color: #fff; }
+.sidebar .exam-prep-shortcut small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: #b8cbc5;
+  margin-top: 3px;
+}
+@media (min-width: 781px) and (max-height: 760px) {
+  .sidebar .brand { margin-bottom: 18px; }
+  .sidebar .side-divider { margin: 16px 8px 12px; }
+  .sidebar .sidebar-bottom { margin-top: 20px; }
+}
+
+.exam-page { padding-bottom: calc(var(--dock-height) + var(--dock-offset) + env(safe-area-inset-bottom) + 20px); }
+.exam-top {
+  background: var(--paper);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(16px, 4vw, 44px);
+}
+.exam-page .exam-wordmark { font-size: 17px; font-weight: 800; color: var(--ink); text-decoration: none; }
+.exam-wordmark span { color: var(--forest); }
+.exam-main { max-width: 900px; padding: 24px clamp(16px, 4vw, 40px) 28px; min-width: 0; }
+.exam-intro h1 {
+  font: 750 clamp(27px, 4vw, 40px)/1.2 system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+.exam-intro p { max-width: 72ch; }
+.exam-topic h2, .exam-sources h2 {
+  font: 700 clamp(21px, 3vw, 27px)/1.35 system-ui, sans-serif;
+  letter-spacing: -.02em;
+}
+.exam-page .exam-dock {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 20px));
+  min-height: var(--dock-height);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px;
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 5px 25px rgba(12, 45, 39, .16);
+}
+.exam-dock > a, .exam-dock > details > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 15px;
+  color: var(--muted);
+  background: transparent;
+  text-align: center;
+  font: 650 11px/1.2 system-ui, sans-serif;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.exam-dock > a:hover, .exam-dock > details > summary:hover,
+.exam-dock > details[open] > summary { background: var(--paper2); color: var(--forest); }
+.exam-dock > a[aria-current="page"] {
+  background: var(--paper2);
+  border: 0;
+  color: var(--forest);
+  font-weight: 800;
+}
+.exam-dock svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exam-topic-menu > summary { list-style: none; }
+.exam-topic-menu > summary::-webkit-details-marker { display: none; }
+.exam-topic-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(430px, 100%);
+  max-height: min(60vh, 420px);
+  max-height: min(60dvh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 6px 30px rgba(12, 45, 39, .2);
+}
+.exam-topic-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 5px 9px; }
+.exam-topic-panel-head a { color: var(--forest); padding: 6px; }
+.exam-topic-panel .exam-topic-nav { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 0; }
+.exam-topic-panel .exam-topic-nav a { gap: 2px; padding: 9px 11px; background: var(--bg); border-radius: 9px; font-size: 13px; }
+.exam-topic-panel .exam-topic-nav a span { font-size: 11px; }
+.exam-page :is(.exam-topic,.exam-question,.exam-source-list li,.exam-tools) { scroll-margin-top: 12px; }
+.exam-page :is(summary,a,input,button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 780px) {
+  .mobile-navigation {
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 5px 25px rgba(12, 45, 39, .16);
+    z-index: 30;
+  }
+  .mobile-navigation > button, .mobile-navigation > .mobile-exam-link {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 50px;
+    border-radius: 15px;
+    padding: 4px 1px;
+    gap: 3px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .mobile-navigation > .mobile-exam-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--forest);
+    font-weight: 750;
+    text-align: center;
+  }
+  .mobile-exam-link .ui-icon { width: 21px; height: 21px; }
+  .mobile-navigation > button.selected { background: var(--paper2); color: var(--forest); }
+  .mobile-more-menu { right: 0; }
+  .quick-random-exercise { bottom: calc(var(--dock-height) + var(--dock-offset) + 8px + env(safe-area-inset-bottom)); }
+  :root { --action-safe-bottom: calc(var(--dock-height) + var(--dock-offset) + 8px + env(safe-area-inset-bottom)); }
+  main#content { padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(135px + env(safe-area-inset-bottom)); }
+  .exam-main { padding-top: 18px; }
+  .exam-top { padding: 10px 16px; gap: 8px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .exam-dock > a, .exam-dock > details > summary { font-size: 10px; }
+  .mobile-navigation { left: 7px; right: 7px; }
+}

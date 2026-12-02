@@ -1,6 +1,6 @@
 /** Guided, opt-in tour of the actual learning controls. Does not store or alter task answers. */
 export const TOUR_STEPS=[
- {title:'Разделы обучения',text:'Задачи, тесты, карточки, парадоксы, словарь и прогресс. На телефоне часть разделов находится в меню «Ещё».',desktop:'#desktop-navigation',mobile:'#mobile-navigation'},
+ {title:'Разделы обучения',text:'Задачи, тесты, подготовка к зачету, карточки, парадоксы, словарь и прогресс. На телефоне часть разделов находится в меню «Ещё».',desktop:'#desktop-navigation',mobile:'#mobile-navigation'},
  {title:'Направление и тема',text:'Выберите раздел программы и нужную тему. Поиск понимает названия и сокращения, например DCF или WACC.',desktop:'#area-filter'},
  {title:'Сложность',text:'«Все уровни» открывает весь доступный набор. «До уровня N» включает задачи уровней от 1 до N.',desktop:'#level-filter'},
  {title:'Новая случайная задача',text:'Эта кнопка создаёт другой вариант по выбранным фильтрам. Ниже по странице доступен такой же быстрый переход.',desktop:'#random-exercise'},
