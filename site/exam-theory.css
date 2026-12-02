@@ -1,8 +1,9 @@
 /* Exam materials: isolated styles; the trainer's existing layout remains unchanged. */
-.exam-prep-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px clamp(14px,4.6vw,74px) 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper2);color:var(--ink);font-size:13px;line-height:1.4}
-.exam-prep-shortcut strong{color:var(--forest);display:block;font-size:14px}
-.exam-prep-shortcut:hover{border-color:var(--forest);text-decoration:none}
-.exam-prep-shortcut .exam-shortcut-arrow{flex:none;font-size:19px;color:var(--forest)}
+.exam-prep-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border:1px solid var(--forest);border-radius:8px;background:var(--paper2);color:var(--forest);font-size:13px;font-weight:750;white-space:nowrap;line-height:1.2;flex:none}
+.exam-prep-shortcut:hover{background:var(--paper);text-decoration:underline}
+@media(max-width:1100px){.exam-shortcut-count{display:none}}
+@media(max-width:780px){.topbar-right{gap:6px}.exam-prep-shortcut{padding:0 9px;font-size:12px}}
+@media(max-width:420px){.topbar{padding:0 10px;gap:5px}.mobile-brand{font-size:14px;gap:5px;white-space:nowrap}.mobile-mark{width:28px;height:28px;flex:none}.topbar-right{gap:5px;flex:none}.topbar-right .icon-action{min-width:34px;width:34px;min-height:36px;height:36px}.exam-prep-shortcut{min-height:36px;padding:0 6px;font-size:12px}}
 .exam-page{line-height:1.65}
 .exam-page [hidden]{display:none!important}
 .exam-page a:not(.exam-topic-nav a){text-decoration:underline;text-underline-offset:3px}
@@ -47,4 +48,4 @@
 .exam-source-list li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .exam-source-list p{margin:4px 0}
 .exam-source-list li:target{outline:2px solid var(--forest);outline-offset:3px}
-@media(max-width:520px){.exam-prep-shortcut{margin:9px 14px 0;padding:9px 12px;font-size:12px}.exam-prep-shortcut strong{font-size:13px}.exam-topic-nav{grid-template-columns:1fr}.exam-question summary,.exam-guide summary{padding:12px}.exam-answer{padding:0 12px 12px}.exam-guide dl{grid-template-columns:1fr}.exam-guide dd{margin-bottom:6px}.exam-top{font-size:12px}.exam-main{padding-top:20px}.exam-topic h2{font-size:23px}}
+@media(max-width:520px){.exam-topic-nav{grid-template-columns:1fr}.exam-question summary,.exam-guide summary{padding:12px}.exam-answer{padding:0 12px 12px}.exam-guide dl{grid-template-columns:1fr}.exam-guide dd{margin-bottom:6px}.exam-top{font-size:12px}.exam-main{padding-top:20px}.exam-topic h2{font-size:23px}}
