@@ -80,7 +80,7 @@ test('debt announcement is not placement, and project finance is not a buyback',
 test('combined route visible in practice screen with old and new preparatory cases',()=>{
  const ui=readFileSync(new URL('../site/features/casebook-ui.js',import.meta.url),'utf8');
  const navigation=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
- assert.match(ui,/Подготовка к контрольной \/ зачету/);
+ assert.match(ui,/<summary>Корпфин: подготовка к контрольной \/ зачету <span>/);
  assert.match(ui,/startsWith\('PREP26-'\)/);
  assert.match(ui,/startsWith\('ZACHET50-'\)/);
  assert.match(ui,/data-case-collection="exam"/);
