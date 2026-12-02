@@ -260,8 +260,12 @@ try{
  assert.match(await page.locator('#bank-feedback').innerText(),/Верно/);
  await page.locator('#bank-solution-toggle').click();
  assert.match(await page.locator('.case-full-solution').innerText(),/570/);
- // Preparation is a collection of the same bank, not a separate navigation page.
- assert.equal(await page.locator('#desktop-navigation a.nav-button').count(),0);
+ // The global exam shortcut opens the study materials, while exam exercises stay in the same case bank.
+ const examEntry=page.locator('#desktop-navigation a.nav-button.exam-prep-shortcut');
+ assert.equal(await examEntry.count(),1,'exactly one exam preparation entry in the desktop navigation');
+ assert.equal(await examEntry.getAttribute('href'),'./exam-theory.html');
+ assert.ok(await examEntry.isVisible(),'exam preparation is reachable from the desktop navigation');
+ assert.equal(await page.locator('#desktop-navigation a.nav-button:not(.exam-prep-shortcut)').count(),0,'individual cases and bank collections must not become global navigation entries');
  await page.goto(base+'?page=practice&mode=bank&collection=exam&case=ZACHET50-01',{waitUntil:'networkidle'});
  assert.equal(await page.locator('.case-code').innerText(),'ZACHET50-01');
  assert.equal(await page.locator('[data-case-collection="exam"]').getAttribute('aria-current'),'true');
