@@ -179,7 +179,6 @@ try{
  assert.equal(new URL(page.url()).searchParams.get('seed'),'123');
  assert.ok(await page.locator('#desktop-navigation .exam-prep-shortcut').isVisible(),'desktop exam shortcut missing');
  assert.equal(await page.locator('#desktop-navigation .exam-prep-shortcut').getAttribute('href'),'./exam-theory.html');
- await context.close();
  const mobile=await browser.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});
  const mob=await mobile.newPage();
  mob.on('pageerror',e=>errors.push('mobile: '+e.message));
@@ -283,12 +282,27 @@ try{
  assert.ok(theoryFit.doc<=theoryFit.view+4,'mobile exam page overflow '+JSON.stringify(theoryFit));
  await mob.screenshot({path:'artifacts/visual-exam-theory-mobile.png'});
  const dockFit=await mob.locator('.exam-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:innerWidth,height:innerHeight,position:getComputedStyle(el).position};});
- assert.equal(dockFit.position,'fixed');
- assert.ok(dockFit.left>=0&&dockFit.right<=dockFit.width+1&&dockFit.bottom<=dockFit.height+1,'exam dock outside viewport '+JSON.stringify(dockFit));
+ assert.equal(dockFit.position,'sticky');
+ assert.ok(dockFit.left>=0&&dockFit.right<=dockFit.width+1&&dockFit.top>=-1&&dockFit.bottom<=dockFit.height+1,'study modes outside viewport '+JSON.stringify(dockFit));
+ const globalDock=mob.locator('#mobile-navigation');
+ assert.ok(await globalDock.isVisible());
+ assert.equal(await globalDock.evaluate(el=>getComputedStyle(el).position),'fixed');
+ assert.equal(await globalDock.locator('[aria-current="page"]').getAttribute('href'),'./exam-theory.html');
+ const globalFit=await globalDock.boundingBox();
+ assert.ok(globalFit.y>dockFit.bottom,'global navigation overlaps study modes');
+ await mob.locator('#theme-toggle').click();
+ const examTheme=await mob.locator('html').getAttribute('data-theme');
+ await mob.locator('#theme-toggle').click();
+ const restoredTheme=await mob.locator('html').getAttribute('data-theme');
+ assert.notEqual(examTheme,restoredTheme,'theme control is functional on study pages');
  await mob.locator('.exam-dock a[href="./exam-solutions.html"]').click();
  await mob.waitForURL(origin+'exam-solutions.html');
  await mob.locator('#task-55').waitFor({state:'attached'});
  assert.equal(await mob.locator('.exam-task').count(),55);
+ assert.equal(await mob.locator('html').getAttribute('data-theme'),restoredTheme);
+ assert.ok(await mob.locator('#mobile-navigation .exam-prep-shortcut.selected').isVisible());
+ const solutionFit=await mob.evaluate(()=>({doc:document.documentElement.scrollWidth,view:innerWidth}));
+ assert.ok(solutionFit.doc<=solutionFit.view+4,'mobile solution page overflow '+JSON.stringify(solutionFit));
  assert.equal(await mob.locator('.exam-dock [aria-current="page"]').getAttribute('href'),'./exam-solutions.html');
  await mob.locator('.exam-topic-menu > summary').click();
  assert.equal(await mob.locator('.exam-topic-nav a').count(),9);
@@ -300,6 +314,22 @@ try{
  await mob.waitForURL(url=>url.pathname===new URL(origin).pathname);
  assert.ok(await mob.locator('#mobile-navigation .exam-prep-shortcut').isVisible());
  await mobile.close();
+ // Both exam pages use the same sidebar, header and theme as the trainer on larger screens.
+ for(const width of [820,1280]){
+  await page.setViewportSize({width,height:900});
+  for(const route of ['exam-theory.html','exam-solutions.html']){
+   await page.goto(origin+route,{waitUntil:'networkidle'});
+   assert.ok(await page.locator('#desktop-navigation .exam-prep-shortcut.selected').isVisible());
+   assert.equal(await page.locator('#desktop-navigation .nav-button').count(),7);
+   assert.ok(await page.locator('.topbar').isVisible());
+   assert.ok(!(await page.locator('#mobile-navigation').isVisible()));
+   assert.equal(await page.locator('.exam-dock').evaluate(el=>getComputedStyle(el).position),'sticky');
+   const fit=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,view:innerWidth}));
+   assert.ok(fit.doc<=fit.view+4,'desktop study overflow '+route+' '+JSON.stringify(fit));
+   if(width===1280)await page.screenshot({path:'artifacts/unified-'+route.replace('.html','')+'-desktop.png'});
+  }
+ }
+ await context.close();
  assert.deepEqual(errors,[],'browser errors');
  console.log('PASS: task-first hierarchy, guided interface tour, custom difficulty, accessible focus, math, dark mode, mobile widths');
 }finally{await browser?.close();server.kill('SIGTERM');}

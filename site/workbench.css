@@ -343,3 +343,130 @@ main#content {
   border-left: 1px solid var(--line);
   line-height: 1.2;
 }
+
+/* Shared application surfaces and navigation. Used by every published page. */
+:root {
+  --surface-radius: 14px;
+  --control-radius: 10px;
+  --dock-radius: 22px;
+  --dock-offset: 10px;
+  --dock-height: 64px;
+  --dock-shadow: 0 5px 25px rgba(12,45,39,.16);
+}
+.sidebar {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sidebar .nav-button { border-radius: var(--control-radius); }
+.sidebar .exam-prep-shortcut small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: inherit;
+  opacity: .85;
+  margin-top: 3px;
+}
+.sidebar .exam-prep-shortcut { min-height: 55px; }
+.button, .icon-action, .search-input, .group-select,
+.answer-input, .answer-select { border-radius: var(--control-radius); }
+.task-paper, .practice-discovery, .control-strip, .aux-panel,
+.case-statement, .case-workpad, .case-toolbar, .flip-surface,
+#content[data-page="quiz"] .quiz-card,
+#content[data-page="glossary"] .term-detail,
+#content[data-page="paradoxes"] .paradox-detail {
+  border-radius: var(--surface-radius);
+}
+#content[data-page="glossary"] .term-list {
+  border-top: 0;
+  gap: 10px;
+}
+#content[data-page="glossary"] .term-item,
+#content[data-page="paradoxes"] .paradox-row {
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  padding: 13px 14px;
+}
+#content[data-page="paradoxes"] .paradox-list {
+  display: grid;
+  gap: 8px;
+  border-top: 0;
+}
+#content[data-page="progress"] .stat-grid {
+  gap: 8px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+#content[data-page="progress"] .stat-tile {
+  border: 1px solid var(--line);
+  border-radius: var(--surface-radius);
+  background: var(--paper);
+  padding: 12px 14px;
+}
+#content[data-page="progress"] .stat-tile:first-child { padding-left: 14px; }
+#content[data-page="progress"] .stat-tile:last-child { border-right: 1px solid var(--line); }
+@media (min-width:781px) and (max-height:760px) {
+  .sidebar .brand { margin-bottom: 18px; }
+  .sidebar .side-divider { margin: 16px 8px 12px; }
+  .sidebar .sidebar-bottom { margin-top: 20px; }
+}
+@media (max-width:780px) {
+  .mobile-navigation {
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--dock-radius);
+    box-shadow: var(--dock-shadow);
+    z-index: 30;
+  }
+  .mobile-navigation > button, .mobile-navigation > a {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 50px;
+    border-radius: 15px;
+    padding: 4px 1px;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.2;
+    color: var(--muted);
+    text-align: center;
+  }
+  .mobile-navigation > a .ui-icon { width: 20px; height: 20px; }
+  .mobile-navigation > .selected { background: var(--paper2); color: var(--forest); font-weight: 750; }
+  .mobile-navigation > a:hover { background: var(--paper2); color: var(--forest); }
+  .mobile-more-menu { right: 0; }
+  .mobile-more-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 9px;
+    color: var(--ink);
+  }
+  .mobile-more-menu a:hover { background: var(--paper2); }
+  .quick-random-exercise { bottom: calc(var(--dock-height) + var(--dock-offset) + 8px + env(safe-area-inset-bottom)); }
+  :root { --action-safe-bottom: calc(var(--dock-height) + var(--dock-offset) + 8px + env(safe-area-inset-bottom)); }
+  main#content { padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(135px + env(safe-area-inset-bottom)); }
+  html.exam-document { scroll-padding-bottom: calc(var(--dock-height) + var(--dock-offset) + 16px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:520px) {
+  #content[data-page="progress"] .stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #content[data-page="progress"] .stat-tile { padding: 11px 12px; }
+}
+@media (max-width:360px) {
+  .mobile-navigation { left: 7px; right: 7px; }
+  .mobile-navigation > button, .mobile-navigation > a { font-size: 9px; }
+}

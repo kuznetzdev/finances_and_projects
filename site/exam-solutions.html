@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="exam-document">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,14 +8,73 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./interaction.css">
+  <link rel="stylesheet" href="./workbench.css">
   <link rel="stylesheet" href="./exam-theory.css">
   <title>К зачету · 55 решенных задач · ФинПрактика</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('finpraktika.theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
 </head>
 <body class="exam-page">
-  <header class="exam-top"><a href="./" class="exam-wordmark">Фин<span>Практика</span></a><span>Подготовка к зачету</span></header>
-  <main class="exam-main">
-    <div class="exam-intro">
+  <a class="skip-link" href="#content">К содержанию</a>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-finance" viewBox="0 0 24 24"><path d="M4 18V6M9 18v-7M14 18V9M19 18V4M3 20h18"/><path d="m6 8 5-4 4 2 4-4"/></symbol>
+    <symbol id="icon-practice" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h8"/></symbol>
+    <symbol id="icon-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1.9-1.7 1.2-1.7 2.6"/><path d="M12 17h.01" stroke-linecap="round" stroke-width="2.5"/></symbol>
+    <symbol id="icon-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v11a3 3 0 0 0 3 3h10M10 8h7M10 12h7"/></symbol>
+    <symbol id="icon-paradoxes" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></symbol>
+    <symbol id="icon-glossary" viewBox="0 0 24 24"><path d="M12 6.8c-2.8-2.1-5.5-2.4-9-1.5v13c3.8-.8 6.4-.5 9 1.8 2.6-2.3 5.2-2.6 9-1.8v-13c-3.5-.9-6.2-.6-9 1.5ZM12 7v13"/></symbol>
+    <symbol id="icon-progress" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M22 20V8M2 21h22"/></symbol>
+    <symbol id="icon-exam" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5-10-5ZM6 11v6c3 3 9 3 12 0v-6M22 9v7"/></symbol>
+    <symbol id="icon-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></symbol>
+    <symbol id="icon-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M9 14.7C7.8 13.7 7 12.1 7 10a5 5 0 0 1 10 0c0 2.1-.8 3.7-2 4.7L14.5 17h-5z"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v7h14v-7"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="icon-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c5 0 6 10 11 10h2"/><path d="m16 13 4 4-4 4"/><path d="M4 17h3c2.7 0 4.2-3 5.5-5"/><path d="M15 7h5m-4-4 4 4-4 4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M15 16h5v5"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1.9-1.7 1.2-1.7 2.6"/><path d="M12 17h.01" stroke-linecap="round" stroke-width="2.5"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Навигация">
+      <a href="./" class="brand" id="brand"><span class="brand-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-finance"></use></svg></span><span class="brand-name">Фин<span>Практика</span><small>ФИНАНСОВЫЙ ТРЕНАЖЁР</small></span></a>
+      <div class="side-section-label">УЧЕБНЫЙ ПРОЦЕСС</div>
+      <nav id="desktop-navigation" class="nav-items">
+        <a class="nav-button" href="./?page=practice"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-practice"></use></svg></span> Задачи </a>
+        <a class="nav-button" href="./?page=quiz"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-quiz"></use></svg></span> Быстрые тесты</a>
+        <a class="nav-button" href="./?page=cards"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-cards"></use></svg></span> Карточки</a>
+        <a class="nav-button" href="./?page=paradoxes"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-paradoxes"></use></svg></span> Парадоксы</a>
+        <a class="nav-button" href="./?page=glossary"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-glossary"></use></svg></span> Словарь</a>
+        <a class="nav-button" href="./?page=progress"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-progress"></use></svg></span> Прогресс</a>
+        <a class="nav-button exam-prep-shortcut selected" aria-current="page" href="./exam-theory.html"><span class="nav-icon"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-exam"></use></svg></span><span>К зачету<small>100 вопросов · 55 задач</small></span></a>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-section-label">РЕЗУЛЬТАТЫ</div>
+      <div class="side-metrics">
+        <div><span>Задач решено</span><strong id="side-solved">0</strong></div>
+        <div><span>Точность ответов</span><strong id="side-accuracy">Нет данных</strong></div>
+      </div>
+      <div class="sidebar-bottom"><span class="sidebar-dot"></span><span>Данные хранятся в твоём браузере</span><small>Без регистрации</small></div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="mobile-mark"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-finance"></use></svg></span><strong>ФинПрактика</strong></div>
+        <div class="breadcrumbs">КОРПОРАТИВНЫЕ ФИНАНСЫ <span class="bc-separator">/</span> <span id="page-crumb">К ЗАЧЕТУ</span></div>
+        <div class="topbar-right"><button type="button" id="theme-toggle" class="icon-action" aria-label="Сменить цветовую тему" title="Сменить тему"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-theme"></use></svg></button></div>
+      </header>
+      <main class="exam-main" id="content" tabindex="-1">
+  <nav class="exam-section-nav exam-dock" aria-label="Режим подготовки к зачету">
+      <a href="./exam-theory.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg><span>Теория <small>100</small></span></a>
+      <a href="./exam-solutions.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4 2 2 4-4"/></svg><span>Разборы <small>55</small></span></a>
+      <a href="./?page=practice&amp;mode=bank&amp;collection=exam"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12M7 12h6M7 16h6"/></svg><span>Банк задач</span></a>
+    <details class="exam-topic-menu">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg><span>Темы</span></summary>
+      <div class="exam-topic-panel">
+        <div class="exam-topic-panel-head"><strong>Навигация по материалам</strong><a href="#practice-tools">Поиск</a></div>
+        <nav class="exam-topic-nav" id="practice-nav" aria-label="Тематические блоки"></nav>
+      </div>
+    </details>
+  </nav>
+    <div class="page-intro exam-intro">
       <p class="eyebrow">ПРАКТИКА · 55 ЗАДАЧ · 9 БЛОКОВ</p>
       <h1>Решенные задачи к зачету</h1>
       <p>Все задачи №1–55 из двух учебных заданий: условие, пошаговый разбор, ответ, расчетные формулы и проверочные значения. В сложных задачах приведены таблицы обслуживания долга и этапов размещения.</p>
@@ -40,20 +99,23 @@
     <p id="practice-empty" hidden>Ничего не найдено. Попробуйте другой номер или термин.</p>
     <div id="practice-content"></div>
     <p class="exam-disclaimer"><a href="./exam-theory.html">100 теоретических вопросов</a> · <a href="./?page=practice&amp;mode=bank&amp;collection=exam">Банк задач к зачету</a> · <a href="https://github.com/kuznetzdev/finances_and_projects">Репозиторий</a></p>
-  </main>
-  <nav class="exam-section-nav exam-dock" aria-label="Разделы подготовки">
-      <a href="./" class="exam-back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span>Тренажер</span></a>
-      <a href="./exam-theory.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg><span>Теория</span></a>
-      <a href="./exam-solutions.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4 2 2 4-4"/></svg><span>Разборы</span></a>
-      <a href="./?page=practice&amp;mode=bank&amp;collection=exam"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12M7 12h6M7 16h6"/></svg><span>Банк задач</span></a>
-    <details class="exam-topic-menu">
-      <summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg><span>Темы</span></summary>
-      <div class="exam-topic-panel">
-        <div class="exam-topic-panel-head"><strong>Навигация по материалам</strong><a href="#practice-tools">Поиск</a></div>
-        <nav class="exam-topic-nav" id="practice-nav" aria-label="Тематические блоки"></nav>
-      </div>
-    </details>
+      </main>
+      <footer class="footer">Практические задачи, финансовые формулы и объяснения. <span>Учебные примеры · не бухгалтерская консультация</span></footer>
+    </div>
+  </div>
+  <nav class="mobile-navigation" id="mobile-navigation" aria-label="Разделы">
+    <a  href="./" class="exam-back"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-practice"></use></svg></span>Задачи</a>
+    <a class="mobile-exam-link exam-prep-shortcut selected" aria-current="page" href="./exam-theory.html" aria-label="Подготовка к зачету"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-exam"></use></svg><span>К зачету</span></a>
+    <a href="./?page=quiz"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-quiz"></use></svg></span>Тесты</a>
+    <a href="./?page=glossary"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-glossary"></use></svg></span>Словарь</a>
+    <a href="./?page=progress"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-progress"></use></svg></span>Прогресс</a>
+    <button type="button" id="mobile-more-toggle" aria-expanded="false" aria-controls="mobile-more-menu"><span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-more"></use></svg></span>Ещё</button>
+    <div class="mobile-more-menu" id="mobile-more-menu" hidden>
+      <a href="./?page=cards"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-cards"></use></svg> Карточки</a>
+      <a href="./?page=paradoxes"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-paradoxes"></use></svg> Парадоксы</a>
+    </div>
   </nav>
+
   <script type="module" src="./features/exam-navigation.js"></script>
   <script type="module">
     import {initSolutions} from './features/exam-solutions.js';
