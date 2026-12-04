@@ -29,7 +29,9 @@ test('seminar four has ten original PDF prompts, discussion directions and in-de
   assert.equal(promptFor(item),ORIGINAL_PROMPTS[item.id]);
   assert.ok(PARADOX_CAVEATS[item.id].length>130,item.id+' caveat missing');
  }
- assert.ok(filterParadoxes('4','взносы').length===0);
+ // The MOIC/IRR case explicitly mentions dates of contributions (взносов).
+ assert.deepEqual(filterParadoxes('4','взносы').map(x=>x.id),['s4-p6']);
+ assert.equal(filterParadoxes('4','неизвестныйзапрос').length,0);
  assert.ok(filterParadoxes('4','LBO').some(x=>x.id==='s4-p5'));
  assert.ok(filterParadoxes('4','IRR').some(x=>x.id==='s4-p6'));
  assert.ok(filterParadoxes('4','венчур').some(x=>x.id==='s4-p10'));
