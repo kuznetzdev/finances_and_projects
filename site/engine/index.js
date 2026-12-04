@@ -47,13 +47,10 @@ export function generateExercise({ topic = 'all', level = 1, seed = 1, templateI
   if (!Array.isArray(out.questions) || !out.questions.length) throw new Error('Invalid exercise questions: ' + selected.id);
   return { ...out, seed: s, templateId: t.id, level: lvl, taxPolicy: policy, ...curriculumFor(t.id,t.topic) };
 }
+import {matchesNumericAnswer} from './numeric-answer.js';
 export function checkAnswer(question, raw) {
   if (question.type === 'choice') return String(raw).trim() === String(question.answer);
   if (question.type === 'multi') { const given = Array.isArray(raw) ? raw : [], unique = new Set(given); return unique.size === question.answer.length && given.length === unique.size && given.every(x => question.answer.includes(x)); }
-  if (raw == null || String(raw).trim() === '') return false;
-  const normalized = String(raw).trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return false;
-  const answer = Number(normalized);
-  return Number.isFinite(answer) && Math.abs(answer - question.answer) <= (question.tolerance ?? .021) + 1e-9;
+  return matchesNumericAnswer(raw,question.answer,question.tolerance ?? .021);
 }
 export function formatAnswer(q) { return q.type === 'multi' ? q.answer.join('; ') : q.type === 'choice' ? String(q.answer) : `${Number(q.answer.toFixed(3)).toLocaleString('ru-RU', { maximumFractionDigits: 3 })} ${q.unit}`; }

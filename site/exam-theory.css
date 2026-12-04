@@ -197,3 +197,6 @@ main#content.exam-main { max-width: 1040px; }
 @media(max-width:360px) {
   .exam-dock small { display: none; }
 }
+
+@media(max-height:520px){.exam-section-nav.exam-dock{position:relative;top:auto}.exam-topic-panel{max-height:45dvh}}
+@media(max-width:780px){.exam-tools input{font-size:16px}.exam-dock > a,.exam-dock > details > summary{overflow-wrap:anywhere}}

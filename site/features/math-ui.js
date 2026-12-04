@@ -48,9 +48,16 @@ function breakTop(expression,ops){
 function math(text,escape,depth=0){
  const s=String(text??'').trim();
  if(!s)return '';
- if(depth>10)return atom(s,escape);
+ if(depth>10||/[<>]/.test(s))return atom(s,escape);
+ const relations=breakTop(s,['=','≈','≤','≥','<','>','→']);
+ if(relations.length>1)return relations.map(part=>math(part.value,escape,depth+1)+(part.op?'<span class="math-operator"> '+escape(part.op)+' </span>':'')).join('');
  const sums=breakTop(s,['+','−']);
  if(sums.length>1)return sums.map((part,i)=>math(part.value,escape,depth+1)+(part.op?'<span class="math-operator"> '+escape(part.op)+' </span>':'')).join('');
+ // Keep a summation operator outside its summand, not in the numerator.
+ const sumPrefix=s.match(/^Σ\[[A-Za-z]=\d+\.\.[A-Za-z0-9]+\]\s*/);
+ if(sumPrefix&&s.length>sumPrefix[0].length)return atom(sumPrefix[0].trim(),escape)+' '+math(s.slice(sumPrefix[0].length),escape,depth+1);
+ // A linear fallback is preferable to inventing grouping for unsupported notation.
+ if(/[–—*]|(?<=[\p{L}\p{N})\]])\s*-\s*(?=[\p{L}\p{N}(])/u.test(s))return atom(s,escape);
  const factors=breakTop(s,['×','/']);
  if(factors.length>1){
   let html=math(factors[0].value,escape,depth+1);
@@ -63,6 +70,7 @@ function math(text,escape,depth=0){
  }
  // Power notation is always processed after multiplication/division.
  const powers=breakTop(s,['^']);
+ if(powers.length>2)return atom(s,escape);
  if(powers.length===2){
   let exponent=powers[1].value;
   if(wrapped(exponent))exponent=exponent.slice(1,-1);
@@ -86,6 +94,9 @@ function equation(expression){
 export function formulaMarkup(expression,escape){
  const original=String(expression??'').trim();
  if(!original)return '';
+ const stack=[];let valid=true;
+ for(const ch of original){if(ch==='('||ch==='[')stack.push(ch);else if(ch===')'||ch===']'){if(stack.pop()!==(ch===')'?'(':'[')){valid=false;break;}}}
+ if(!valid||stack.length)return '<div class="financial-formula" role="math" aria-label="'+escape(original)+'"><span class="math-value">'+escape(original)+'</span></div>';
  const parts=equation(original);
  if(!parts)return '<div class="financial-formula" role="math" aria-label="'+escape(original)+'"><span class="math-value">'+math(original,escape)+'</span></div>';
  return '<div class="financial-formula" role="math" aria-label="'+escape(original)+'"><span class="math-left">'+math(parts.left,escape)+'</span><span class="math-equals">'+escape(parts.symbol)+'</span><span class="math-value">'+math(parts.right,escape)+'</span></div>';
