@@ -48,7 +48,7 @@ function breakTop(expression,ops){
 function math(text,escape,depth=0){
  const s=String(text??'').trim();
  if(!s)return '';
- if(depth>10)return atom(s,escape);
+ if(depth>10||/[<>]/.test(s))return atom(s,escape);
  const relations=breakTop(s,['=','≈','≤','≥','<','>','→']);
  if(relations.length>1)return relations.map(part=>math(part.value,escape,depth+1)+(part.op?'<span class="math-operator"> '+escape(part.op)+' </span>':'')).join('');
  const sums=breakTop(s,['+','−']);

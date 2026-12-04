@@ -27,7 +27,7 @@ export function searchConcepts(items,query='',group='Все',abbreviationFor=()=
     const ab=abbreviationFor(x.term)||{};
     const haystack=[x.term,x.definition,x.contrast,x.group,x.note,...(x.aliases||[]),
       ab.english,ab.russian,...(x.formulas||[]).flatMap(f=>[f.title,f.expression,f.explanation])].filter(Boolean).map(normalizeTerm).join(' · ');
-    return haystack.includes(q) || matchesKeywords(keywordIndex(haystack),q);
+    return matchesKeywords(keywordIndex(haystack),q);
   });
   if(!q)return found;
   const rank=x=>{

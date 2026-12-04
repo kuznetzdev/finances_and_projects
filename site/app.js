@@ -319,9 +319,18 @@ function renderGlossary() {
  <div class="micro" style="margin-bottom:12px">НАЙДЕНО: ${arr.length} · ВСЕГО ПОНЯТИЙ: ${CONCEPTS.length} · С ФОРМУЛАМИ: ${countFormula}</div>
  <section class="term-list" aria-label="Термины словаря">${arr.map(x=>glossaryCardMarkup(x,escape)).join('')}</section>
  ${!arr.length?'<div class="empty-state">Ничего не найдено. Попробуйте другой термин или категорию.</div>':''}`;
- $('#glossary-search').oninput=e=>{const pos=e.target.selectionStart;app.glossaryQuery=e.target.value;renderGlossary();const el=$('#glossary-search');el.focus({preventScroll:true});if(pos!==null)el.setSelectionRange(pos,pos);};
+ $('#glossary-search').oninput=e=>{app.glossaryQuery=e.target.value;app.glossarySelected=null;
+ const matches=searchConcepts(CONCEPTS,app.glossaryQuery,app.glossaryGroup,abbreviationFor);
+ $('.term-detail')?.remove();
+ $('.term-list').innerHTML=matches.map(x=>glossaryCardMarkup(x,escape)).join('');
+ $('.micro').textContent=`НАЙДЕНО: ${matches.length} · ВСЕГО ПОНЯТИЙ: ${CONCEPTS.length} · С ФОРМУЛАМИ: ${countFormula}`;
+ const empty=$('.empty-state');
+ if(matches.length)empty?.remove();
+ else if(!empty)$('.term-list').insertAdjacentHTML('afterend','<div class="empty-state">Ничего не найдено. Попробуйте другой термин или категорию.</div>');
+ bindTerms();};
  $('#glossary-group').onchange=e=>{app.glossaryGroup=e.target.value;app.glossarySelected=null;renderGlossary();};
- $$('[data-term]').forEach(b=>b.onclick=()=>{app.glossarySelected=b.dataset.term;renderGlossary();window.scrollTo({top:0,behavior:'smooth'});});
+ function bindTerms(){$('[data-term]').forEach(b=>b.onclick=()=>{app.glossarySelected=b.dataset.term;renderGlossary();window.scrollTo({top:0,behavior:'smooth'});});}
+ bindTerms();
  if($('#close-term'))$('#close-term').onclick=()=>{app.glossarySelected=null;renderGlossary();};
 }
 function openRetry(area='all',topic='all'){

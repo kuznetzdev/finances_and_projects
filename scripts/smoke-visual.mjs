@@ -106,6 +106,10 @@ try{
  assert.equal(randomUrl.searchParams.get('topic'),'valuation');
  assert.equal(randomUrl.searchParams.get('level'),'all');
  assert.notEqual(randomUrl.searchParams.get('seed'),beforeSeed);
+ assert.match(randomUrl.searchParams.get('actualLevel'),/^[1-4]$/);
+ const originalTask=await page.locator('.task-paper').innerText();
+ await page.reload({waitUntil:'networkidle'});
+ assert.equal(await page.locator('.task-paper').innerText(),originalTask,'shared exercise must survive reload');
  await page.locator('.discovery-catalog summary').click();
  assert.ok(await page.locator('#template-picker option').count()>2);
  const choice=await page.locator('#template-picker option[value]:not([value=""])').first().getAttribute('value');
@@ -328,6 +332,19 @@ try{
    assert.ok(fit.doc<=fit.view+4,'desktop study overflow '+route+' '+JSON.stringify(fit));
    if(width===1280)await page.screenshot({path:'artifacts/unified-'+route.replace('.html','')+'-desktop.png'});
   }
+ }
+ // Narrow portrait, landscape phone, and effective desktop viewports under zoom.
+ for(const [width,height] of [[320,568],[667,375],[844,390],[960,540],[1280,720]]){
+   await page.setViewportSize({width,height});
+   for(const route of ['?page=practice&topic=valuation&level=4&template=dcf-two-stage&seed=123','?page=glossary','exam-theory.html','exam-solutions.html']){
+     await page.goto(origin+route,{waitUntil:'networkidle'});
+     if(route.includes('glossary')){
+       await page.locator('#glossary-search').fill('капитала стоимость');
+       assert.ok(await page.locator('.term-item').count()>0,'keyword order search');
+     }
+     const fit=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,view:innerWidth}));
+     assert.ok(fit.doc<=fit.view+4,'viewport overflow '+width+'x'+height+' '+route+' '+JSON.stringify(fit));
+   }
  }
  await context.close();
  assert.deepEqual(errors,[],'browser errors');
