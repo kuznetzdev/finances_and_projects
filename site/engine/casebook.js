@@ -24,22 +24,19 @@ const CASE_CHECKPOINTS={...SOURCE_CHECKPOINTS,...LECTURE_CHECKPOINTS,...CAPITAL_
 import {chooseFresh,recordRecent} from './scheduler.js';
 export const CASE_GROUPS=['Все направления',...new Set(CASE_BANK.map(x=>x.group))];
 export const CASE_BY_ID=new Map(CASE_BANK.map(c=>[c.id,c]));
-const searchText=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+import {keywordIndex,matchesKeywords} from '../data/keyword-search.js';
 // Cached once: include task conditions as well as titles so topic searches find the actual assignment.
-const SEARCH_INDEX=new Map(CASE_BANK.map(x=>[x.id,searchText([x.id,x.title,x.topic,x.group,x.conditionHtml.replace(/<[^>]*>/g,' ')].join(' '))]));
+const SEARCH_INDEX=new Map(CASE_BANK.map(x=>[x.id,keywordIndex([x.id,x.title,x.topic,x.group,x.conditionHtml.replace(/<[^>]*>/g,' ')].join(' '))]));
 export function availableCases(group='Все направления',query=''){
- const q=searchText(query);
- return CASE_BANK.filter(x=>(group==='Все направления'||x.group===group)&&(!q||SEARCH_INDEX.get(x.id).includes(q)));
+ return CASE_BANK.filter(x=>(group==='Все направления'||x.group===group)&&matchesKeywords(SEARCH_INDEX.get(x.id),query));
 }
 export function nextCase(history=[],group='Все направления',random=Math.random,query=''){
  const pool=availableCases(group,query);
  return chooseFresh(pool,history,random,x=>x.id,8);
 }
 export {recordRecent,CASE_BANK,CASE_CHECKPOINTS};
+import {matchesNumericAnswer} from './numeric-answer.js';
 export function verifyCheckpoint(question,value){
  if(value==null||!String(value).trim())return null;
- const normalized=String(value).trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.');
- if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized))return false;
- const num=Number(normalized);
- return Number.isFinite(num)&&Math.abs(num-question.answer)<=question.tolerance+1e-9;
+ return matchesNumericAnswer(value,question.answer,question.tolerance);
 }

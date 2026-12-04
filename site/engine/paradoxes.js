@@ -4,10 +4,10 @@ export const MIN_ANSWER_LENGTH=150;
 export const allParadoxes=PARADOXES;
 export const promptFor=p=>ORIGINAL_PROMPTS[p.id]||p.question;
 
+import {keywordIndex,matchesKeywords} from '../data/keyword-search.js';
+const searchIndex=new Map(PARADOXES.map(p=>[p.id,keywordIndex([p.title,p.question,promptFor(p),p.thesis,p.analysis].join(' '))]));
 export function filterParadoxes(seminar='all',search=''){
- const q=String(search??'').trim().toLocaleLowerCase('ru');
- return PARADOXES.filter(p=>(seminar==='all'||p.seminar===Number(seminar))&&
- (!q||[p.title,p.question,promptFor(p),p.thesis,p.analysis].some(x=>x.toLocaleLowerCase('ru').includes(q))));
+ return PARADOXES.filter(p=>(seminar==='all'||p.seminar===Number(seminar))&&matchesKeywords(searchIndex.get(p.id),search));
 }
 export function normalizeRecord(input){
  const r=input&&typeof input==='object'&&!Array.isArray(input)?input:{};

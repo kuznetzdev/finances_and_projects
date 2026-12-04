@@ -470,3 +470,29 @@ main#content {
   .mobile-navigation { left: 7px; right: 7px; }
   .mobile-navigation > button, .mobile-navigation > a { font-size: 9px; }
 }
+
+/* Reflow at high zoom and short landscape viewports. Do not hide document overflow. */
+.main-wrap, #content, .workspace, .task-paper, .case-statement, .case-workpad, .aux-panel, .term-detail {min-width:0;}
+#content :is(.search-input,.answer-input,.answer-select,.group-select,.filter-search-input,#bank-search,#bank-answer,textarea){max-width:100%;}
+#content :is(.task-header,.task-story,.field-label,.quiz-question,.quiz-option,.filter-result-text,.filter-result-meta){overflow-wrap:anywhere;}
+#content :is(.glossary-formula-equation,.exam-calc-equation,.exam-formula,.exam-table-scroll,.glossary-pnl-table-scroll){min-width:0;max-width:100%;overflow-x:auto;}
+#content .financial-formula{flex-wrap:wrap;min-width:0;max-width:100%;width:auto;}
+#content .financial-formula .math-value{display:inline;white-space:normal;min-width:0;overflow-wrap:normal;}
+.discovery-selectors > :last-child .filter-popover{left:auto;right:0;}
+#template-search{width:100%;margin-bottom:8px;}
+@media(max-width:780px){
+ #content :is(input,textarea,select){font-size:16px;}
+ .filter-trigger-copy{white-space:normal;overflow-wrap:anywhere;}
+ .filter-popover{position:static;width:100%;max-width:100%;margin-top:6px;}
+ .mobile-more-menu{max-width:calc(100vw - 24px);max-height:55dvh;overflow-y:auto;}
+}
+@media(max-height:520px){
+ .task-actions,.quiz-actions,.case-action-dock,.flip-controls{position:static;}
+ .quick-random-exercise{display:none;}
+ .filter-popover .filter-search-results{max-height:32dvh;}
+}
+@media(max-width:360px){
+ .mobile-navigation{gap:0;}
+ .mobile-navigation > :is(button,a){font-size:10px;overflow-wrap:anywhere;}
+ #content .discovery-selectors{grid-template-columns:minmax(0,1fr);}
+}

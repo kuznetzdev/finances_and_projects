@@ -1,5 +1,6 @@
 /** Embedded, accessible searchable selection panels. No native select menus or remote search. */
 import {ABBREVIATIONS} from '../data/abbreviations.js';
+import {keywordIndex,matchesKeywords} from '../data/keyword-search.js';
 
 export const normalizeSearch=value=>String(value??'').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
@@ -54,14 +55,12 @@ export function buildFilterOptions(items,catalog,kind,{area='all',topic='all',le
 export function searchFilterOptions(options,term,minChars=3){
  const needle=normalizeSearch(term);
  if([...needle.replace(/\s/g,'')].length<minChars)return [...options];
- const words=needle.split(' ').filter(Boolean);
  return options.map((item,index)=>{
   const title=normalizeSearch(item.name);
   const short=normalizeSearch(item.short||'');
   const terms=(item.examples||[]).map(normalizeSearch);
   const corpus=normalizeSearch([item.name,item.short,item.id,...(item.keywords||[])].join(' '));
-  const tokens=corpus.split(' ');
-  const matches=words.every(word=>/^[a-z0-9]+$/.test(word)?tokens.some(token=>token.startsWith(word)):tokens.some(token=>token.includes(word)));
+  const matches=matchesKeywords(keywordIndex(corpus),needle);
   if(!matches)return null;
   const rank=title===needle?0:short===needle?1:terms.some(t=>t===needle)?2:title.startsWith(needle)?3:title.includes(needle)?4:5;
   return {...item,rank,originalIndex:index};

@@ -2,6 +2,7 @@ import {ZACHET50_CASES_A,ZACHET50_CHECKPOINTS_A} from '../data/zachet50-part-a.j
 import {ZACHET50_CASES_B,ZACHET50_CHECKPOINTS_B} from '../data/zachet50-part-b.js';
 import {ZACHET51_55_CASES,ZACHET51_55_CHECKPOINTS} from '../data/zachet51-55.js';
 import {formulaMarkup} from './math-ui.js';
+import {keywordIndex,matchesKeywords} from '../data/keyword-search.js';
 
 // Use the same verified conditions, explanations and checkpoints as the trainer.
 export const EXAM_CASES=[...ZACHET50_CASES_A,...ZACHET50_CASES_B,...ZACHET51_55_CASES];
@@ -260,12 +261,12 @@ function initSolutions(doc=document,win=window){
   const all=Array.from(root.querySelectorAll('.exam-task')),topics=Array.from(root.querySelectorAll('.exam-topic'));
   const input=doc.getElementById('practice-search'),count=doc.getElementById('practice-count'),empty=doc.getElementById('practice-empty');
   const normalize=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
-  const records=all.map(node=>({node,text:normalize(node.textContent)}));
+  const records=all.map(node=>({node,text:keywordIndex(node.textContent)}));
   function filter(){
-    const query=normalize(input.value),numeric=query.match(/^#?(\d{1,3})$/),tokens=query.split(/\s+/).filter(Boolean);
+    const query=normalize(input.value),numeric=query.match(/^#?(\d{1,3})$/);
     let visible=0;
     for(const {node,text} of records){
-      node.hidden=numeric?Number(node.dataset.number)!==Number(numeric[1]):!tokens.every(token=>text.includes(token));
+      node.hidden=numeric?Number(node.dataset.number)!==Number(numeric[1]):!matchesKeywords(text,query);
       if(!node.hidden)visible++;
     }
     for(const topic of topics)topic.hidden=!topic.querySelector('.exam-task:not([hidden])');
