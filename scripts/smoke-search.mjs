@@ -38,7 +38,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#task-search-status').textContent.includes('wacc'));
   assert.match(await page.locator('#task-search-results').innerText(),/WACC/);
   await input.fill('NPV');
-  await page.waitForFunction(()=>document.querySelectorAll('#task-search-results a').length===8);
+  await page.waitForFunction(()=>document.querySelectorAll('#task-search-results a').length===8&&document.querySelector('#task-search-results strong')?.textContent.includes('NPV'));
   await page.locator('#task-search-more').click();
   assert.equal(await page.locator('#task-search-results a').count(),16);
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset.taskId),await page.locator('#task-search-results a').nth(8).getAttribute('data-task-id'));
