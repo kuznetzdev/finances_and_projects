@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./interaction.css">
   <link rel="stylesheet" href="./workbench.css">
   <link rel="stylesheet" href="./features/interface-tour.css">
+  <link rel="stylesheet" href="./features/task-search.css">
   <title>ФинПрактика · тренажёр по корпоративным финансам</title>
 </head>
 <body>
@@ -61,6 +62,24 @@
         <div class="breadcrumbs">КОРПОРАТИВНЫЕ ФИНАНСЫ <span class="bc-separator">/</span> <span id="page-crumb">ЗАДАЧИ</span></div>
         <div class="topbar-right"><button type="button" id="tour-toggle" class="icon-action tour-toggle" aria-label="Экскурсия по интерфейсу" title="Экскурсия по интерфейсу" aria-expanded="false" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-help"></use></svg></button><button type="button" id="theme-toggle" class="icon-action" aria-label="Сменить цветовую тему" title="Сменить тему"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-theme"></use></svg></button></div>
       </header>
+      <section class="task-search-shell" aria-label="Поиск задач">
+        <details id="task-search" class="task-search">
+          <summary>Найти задачу <span>по теме, номеру или вопросу</span></summary>
+          <form id="task-search-form" role="search">
+            <label for="task-search-input">Что хотите разобрать?</label>
+            <div class="task-search-controls">
+              <input id="task-search-input" type="search" maxlength="200" placeholder="Например: прибыль есть, а денег нет" autocomplete="off" spellcheck="false" aria-describedby="task-search-help" aria-controls="task-search-results">
+              <select id="task-search-scope" aria-label="Где искать">
+                <option value="all">Все задачи</option><option value="bank">Из курса</option><option value="generator">Генератор</option><option value="exam">К зачету</option>
+              </select>
+            </div>
+            <p id="task-search-help">Можно писать обычными словами: «купить бизнес в кредит», NPV или номер задачи к зачету.</p>
+            <p id="task-search-status" role="status" aria-live="polite">Введите тему или вопрос.</p>
+            <ol id="task-search-results" aria-label="Найденные задачи"></ol>
+            <button type="button" class="button secondary" id="task-search-more" hidden>Показать еще</button>
+          </form>
+        </details>
+      </section>
       <main id="content" tabindex="-1"></main>
       <footer class="footer">Практические задачи, финансовые формулы и объяснения. <span>Учебные примеры · не бухгалтерская консультация</span></footer>
     </div>
@@ -79,5 +98,6 @@
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./features/task-search-ui.js"></script>
 </body>
 </html>

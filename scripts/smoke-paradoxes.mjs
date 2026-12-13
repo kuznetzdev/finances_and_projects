@@ -81,8 +81,10 @@ try{
  assert.equal(await page.locator('#quick-random-exercise').count(),1);
  assert.equal(await page.locator('#random-task-bottom').count(),1);
  await page.goto(HOST+'?page=practice&topic=valuation&level=4&template=dcf-two-stage&seed=123',{waitUntil:'networkidle'});
- await page.setViewportSize({width:1440,height:260});
- await page.locator('.task-header').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ await page.setViewportSize({width:1440,height:180});
+ // A deliberately long task: both ordinary actions must be outside the usable viewport.
+ await page.locator('#show-all-steps').click();
+ await page.evaluate(()=>window.scrollTo({top:scrollY+document.querySelector('#random-exercise').getBoundingClientRect().bottom+12,behavior:'instant'}));
  await page.waitForTimeout(120);
  const shortcutMetrics=await page.evaluate(()=>{
   const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom)};};
@@ -137,8 +139,10 @@ try{
  await mobilePage.locator('.mobile-navigation > [data-page="practice"]').click();
  assert.equal(await mobilePage.locator('#random-task-bottom').count(),1);
  await mobilePage.goto(HOST+'?page=practice&topic=valuation&level=4&template=dcf-two-stage&seed=123',{waitUntil:'networkidle'});
- await mobilePage.setViewportSize({width:360,height:260});
- await mobilePage.locator('.task-header').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ await mobilePage.setViewportSize({width:360,height:180});
+ // A deliberately long task: both ordinary actions must be outside the usable viewport.
+ await mobilePage.locator('#show-all-steps').click();
+ await mobilePage.evaluate(()=>window.scrollTo({top:scrollY+document.querySelector('#random-exercise').getBoundingClientRect().bottom+12,behavior:'instant'}));
  await mobilePage.waitForTimeout(120);
  const mobileShortcutMetrics=await mobilePage.evaluate(()=>{
   const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom)};};
