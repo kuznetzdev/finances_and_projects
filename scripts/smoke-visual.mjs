@@ -212,6 +212,13 @@ try{
  assert.equal(await mob.locator('#mobile-more-menu').isVisible(),false);
  assert.ok((await mob.locator('#content').innerText()).includes('Карточки'));
  await mob.locator('#mobile-navigation [data-page="practice"]').click();
+ // Test the initial compact view before the tour deliberately reveals its settings.
+ assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),false);
+ await mob.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ const initialTask=await mob.locator('.task-header h2').boundingBox();
+ const initialDock=await mob.locator('#mobile-navigation').boundingBox();
+ await mob.screenshot({path:'artifacts/workbench-practice-mobile-initial.png'});
+ assert.ok(initialTask.y>=0&&initialTask.y+initialTask.height<=initialDock.y,'initial task title must fit above the mobile dock '+JSON.stringify({initialTask,initialDock}));
  await mob.locator('#tour-toggle').click();
  assert.ok(await mob.locator('.tour-dialog').isVisible());
  const tourFit=await mob.locator('.tour-dialog').evaluate(el=>({right:el.getBoundingClientRect().right,left:el.getBoundingClientRect().left,width:innerWidth}));
@@ -227,9 +234,16 @@ try{
  await mob.locator('#level-search').press('Enter');
  assert.equal(await mob.locator('#level-filter-panel').isVisible(),false);
  assert.equal(await mob.locator('#side-accuracy').isVisible(),false,'sidebar is hidden on mobile');
- assert.ok((await mob.locator('.task-header').boundingBox()).y<780,'mobile task title should be visible on first screen');
- assert.equal(await mob.locator('.task-story-heading').count(),1);
+ assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),true,'tour and filter selection keep settings accessible');
+ await mob.locator('#practice-filters > summary').click();
+ await mob.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),false);
+ const compactTask=await mob.locator('.task-header h2').boundingBox();
+ const compactDock=await mob.locator('#mobile-navigation').boundingBox();
  await mob.screenshot({path:'artifacts/workbench-practice-mobile.png',fullPage:true});
+ assert.ok(compactTask.y>=0&&compactTask.y+compactTask.height<=compactDock.y,'collapsed task title must fit above the mobile dock '+JSON.stringify({compactTask,compactDock}));
+ assert.equal(await mob.locator('.task-story-heading').count(),1);
+ await mob.locator('#practice-filters > summary').click();
  await mob.locator('#area-filter').click();
  assert.equal(await mob.locator('#area-filter-panel').isVisible(),true);
  assert.ok(await mob.locator('#area-search-results [role="option"]').count()>0);
