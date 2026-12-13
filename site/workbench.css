@@ -470,3 +470,52 @@ main#content {
   .mobile-navigation { left: 7px; right: 7px; }
   .mobile-navigation > button, .mobile-navigation > a { font-size: 9px; }
 }
+
+/* Focus-first practice: reveal selection controls when needed, not before every task. */
+.focus-toolbar {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;
+}
+.practice-discovery.focus-toolbar {padding:10px 14px;margin-bottom:13px}
+.focus-settings {min-width:0}
+.focus-settings > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;
+  cursor:pointer;list-style:none;color:var(--ink);
+}
+.focus-settings > summary::-webkit-details-marker {display:none}
+.focus-settings > summary::after {
+  content:"";width:8px;height:8px;flex:0 0 8px;margin-right:6px;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);opacity:.7;
+}
+.focus-settings[open] > summary::after {transform:rotate(225deg)}
+.focus-summary-copy {display:grid;gap:3px;min-width:0;line-height:1.35}
+.focus-summary-copy strong {font-size:14px;font-weight:720}
+.focus-summary-copy small {font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.focus-settings-body {padding-top:12px;margin-top:7px;border-top:1px solid var(--line)}
+.focus-settings-body .discovery-bottom {border-top:0;padding-top:4px}
+.focus-toolbar > .button {min-height:44px;white-space:nowrap;align-self:start}
+.bank-focus-toolbar .case-filter-row {grid-template-columns:repeat(3,minmax(0,1fr))}
+.case-toolbar .case-collection-switch {margin-bottom:9px}
+.case-toolbar .case-counter {margin-top:8px}
+.focus-learning-paths {margin-top:20px}
+#content[data-page="practice"] .workspace {grid-template-columns:minmax(0,1fr);gap:12px}
+#content[data-page="practice"] .assist-overview {
+  border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:8px 14px;
+}
+#content[data-page="practice"] .assist-overview .assist-list {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;padding:12px 0 4px;
+}
+.task-source {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.task-source #share-btn {min-height:40px;font-size:12px;white-space:normal}
+.task-source #share-btn .ui-icon {width:16px;height:16px}
+@media(max-width:940px) {
+  .bank-focus-toolbar .case-filter-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px) {
+  .focus-toolbar {gap:9px}
+  .focus-toolbar:has(> .focus-settings[open]) {grid-template-columns:minmax(0,1fr)}
+  .focus-toolbar > .button {width:auto;padding:0 10px;font-size:12px;gap:5px}
+  .focus-toolbar > .button .ui-icon {width:17px;height:17px}
+  .bank-focus-toolbar .case-filter-row {grid-template-columns:minmax(0,1fr)}
+  #content[data-page="practice"] .assist-overview .assist-list {gap:8px 14px}
+}

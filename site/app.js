@@ -60,7 +60,12 @@ function route(page) {
  window.scrollTo({top:0,behavior:'instant'});
  $('#content .page-intro h1')?.focus({preventScroll:true});
 }
-function refreshProgressSidebar() { $('#side-solved').textContent = stats.solved; $('#side-accuracy').textContent = stats.total ? Math.round(stats.correct / stats.total * 100) + '%' : 'Нет данных'; }
+function refreshProgressSidebar() {
+ $('#side-solved').textContent = stats.solved; $('#side-accuracy').textContent = stats.total ? Math.round(stats.correct / stats.total * 100) + '%' : 'Нет данных';
+ const values={solved:stats.solved,accuracy:$('#side-accuracy').textContent,perfect:stats.perfect,retry:stats.retry.length};
+ $$('[data-practice-stat]').forEach(el=>{el.textContent=values[el.dataset.practiceStat];});
+ const empty=$('.assist-overview .assist-empty');if(empty)empty.hidden=!!stats.total;
+}
 function availableTemplates() { return practicePool(TEMPLATE_CATALOG,{topic:app.topic,area:app.area,level:app.levelFilter}); }
 function ensureExercise() { try { app.exercise = generateExercise({ topic: app.topic, area: app.area, level: app.level, seed: app.seed, templateId: app.templateId, policy: DEFAULT_TAX_POLICY }); app.templateId = app.exercise.templateId; } catch { app.topic = 'all'; app.area = 'all'; app.templateId = null; app.exercise = generateExercise({ topic: 'all', level: app.level, seed: app.seed, policy: DEFAULT_TAX_POLICY }); app.templateId = app.exercise.templateId; } }
 function syncExerciseUrl() { const u = new URL(location.href); for (const [k,v] of Object.entries({ topic:app.topic, area:app.area, level:app.levelFilter, seed:app.seed, template:app.templateId })) u.searchParams.set(k,String(v)); history.replaceState({},'',u); }
@@ -100,8 +105,10 @@ function storyHtml(value){
 }
 function pageIntro(label, title, description, number) { return `<header class="page-intro"><h1 tabindex="-1">${escape(title)}</h1><p>${escape(description)}</p></header>`; }
 let disposePracticeFilters=()=>{};
+let practiceFiltersOpen=false;
+let practiceStatsOpen=false;
 function render() { disposePracticeFilters(); disposePracticeFilters=()=>{}; $('#content').dataset.page = app.page; refreshProgressSidebar(); if (app.page === 'practice') (app.practiceMode==='bank'?renderBankMode():renderPractice()); else if (app.page === 'quiz') renderQuiz(); else if (app.page === 'cards') renderCards(); else if (app.page === 'glossary') renderGlossary(); else if (app.page === 'paradoxes') renderParadoxes($('#content'),pageIntro); else renderProgress(); }
-function practiceTabs() { return `<div class="practice-mode-tabs" role="group" aria-label="Режим решения"><button type="button" data-practice-mode="generator" class="${app.practiceMode==='generator'?'active':''}" aria-pressed="${app.practiceMode==='generator'}">Генератор задач</button><button type="button" data-practice-mode="bank" class="${app.practiceMode==='bank'?'active':''}" aria-pressed="${app.practiceMode==='bank'}">Банк задач · ${CASE_BANK.length} кейсов</button></div>`; }
+function practiceTabs() { return `<div class="practice-mode-tabs" role="group" aria-label="Режим решения"><button type="button" data-practice-mode="generator" class="${app.practiceMode==='generator'?'active':''}" aria-pressed="${app.practiceMode==='generator'}">Новые задачи</button><button type="button" data-practice-mode="bank" class="${app.practiceMode==='bank'?'active':''}" aria-pressed="${app.practiceMode==='bank'}">Задачи из курса</button></div>`; }
 // The case book replaces #content.innerHTML after each internal action. Only #content
 // survives all renders, so practice mode changes MUST be delegated to that root.
 function changePracticeMode(next) {
@@ -131,55 +138,63 @@ function filterPickerMarkup(id,label,items,selected){
  </div>`;
 }
 function renderPractice() {  
+const previousFilters=$('#practice-filters'),previousStats=$('#practice-stats');
+if(previousFilters)practiceFiltersOpen=previousFilters.open;
+if(previousStats)practiceStatsOpen=previousStats.open;
 disposePracticeFilters();disposePracticeFilters=()=>{};
 if (!app.exercise) ensureExercise(); syncExerciseUrl(); const e = app.exercise, t = TOPICS.find(x => x.id === e.topic), total = stats.total ? Math.round(stats.correct / stats.total * 100) : 0;
   const guided = e.questions.length >= 4;
+  const filterScope=[STUDY_AREAS.find(a=>a.id===app.area)?.short||'Вся программа',app.topic==='all'?'Все темы':TOPICS.find(t=>t.id===app.topic)?.name||'Все темы',app.levelFilter==='all'?'Любая сложность':'До уровня '+app.levelFilter].join(' · ');
   const fields = e.questions.map((q, i) => {
     const label = `<span class="field-no">${String(i + 1).padStart(2, '0')}</span> ${escape(q.label)}`;
     if (q.type === 'multi') return `<fieldset class="field-group multi-group" data-step-index="${i}" data-key="${escape(q.key)}"><legend class="field-label">${label}</legend><div class="multiple-options">${q.choices.map((item, j) => `<label class="multiple-option"><input type="checkbox" data-multi="${escape(q.key)}" value="${escape(item)}"><span>${escape(item)}</span></label>`).join('')}</div><div class="field-feedback" aria-live="polite"></div></fieldset>`;
     const control = q.type === 'choice' ? `<select class="answer-select" id="answer-${escape(q.key)}"><option value="">Выбери ответ</option>${q.choices.map(x => `<option value="${escape(x)}">${escape(x)}</option>`).join('')}</select>` : `<input class="answer-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="answer-${escape(q.key)}" placeholder="Введите число"><span class="input-unit">${escape(q.unit)}</span>`;
     return `<div class="field-group" data-step-index="${i}" data-key="${escape(q.key)}"><label class="field-label" for="answer-${escape(q.key)}">${label}</label><div class="field-control">${control}</div><div class="field-feedback" aria-live="polite"></div></div>`;
   }).join('');
-  $('#content').innerHTML = `${pageIntro('01 / ПРАКТИКА', 'Финансовые задачи', 'Расчёты, анализ ситуаций и прикладные кейсы по программе курса.', '01')}
- <section class="control-strip practice-discovery" aria-label="Подбор задач">
-  <div class="discovery-heading"><div><h2>Подбор задачи</h2><p>Направление, тема и уровень определяют, какие задания попадут в подборку.</p></div><button type="button" class="button primary random-exercise" id="random-exercise" title="Случайная задача из выбранных тем и уровней">${uiIcon('shuffle')} <span>Случайная задача</span></button></div>
-  <div class="discovery-selectors">
+  $('#content').innerHTML = `${pageIntro('01 / ПРАКТИКА', 'Финансовые задачи', 'Решите задачу и проверьте ответы. Подсказка доступна в любой момент.', '01')}
+ <section class="control-strip practice-discovery focus-toolbar" aria-label="Подбор задач">
+  <details class="focus-settings" id="practice-filters" ${practiceFiltersOpen?'open':''}><summary><span class="focus-summary-copy"><strong>Настроить подборку</strong><small>${escape(filterScope)}</small></span></summary>
+  <div class="focus-settings-body"><div class="discovery-selectors">
    ${filterPickerMarkup('area','Направление',STUDY_AREAS,app.area)}
    ${filterPickerMarkup('topic','Тема',TOPICS,app.topic)}
    ${filterPickerMarkup('level','Сложность',[{id:'all',name:'Все уровни (1–4)'},...LEVELS.map(l=>({id:String(l.id),name:'До уровня '+l.id+' · '+l.title}))],app.levelFilter)}
   </div>
   <div class="discovery-bottom"><span class="discovery-count" aria-live="polite">Доступно ${availableTemplates().length} из ${TEMPLATE_CATALOG.length} типов задач</span><button type="button" class="button secondary" id="reset-practice-filters">Сбросить фильтры</button></div>
-  <details class="discovery-catalog"><summary>Каталог заданий: выбрать конкретный тип</summary><label for="template-picker" class="discovery-field"><span>Тип задания</span><select id="template-picker" class="group-select"><option value="">Выберите задачу из списка</option>${STUDY_AREAS.filter(a=>a.id!=='all').map(a=>{const items=availableTemplates().filter(t=>t.area===a.id);return items.length?`<optgroup label="${escape(a.name)}">${items.map(t=>`<option value="${escape(t.id)}" ${app.templateId===t.id?'selected':''}>${escape(t.skill||t.id)} · уровень ${t.min}+</option>`).join('')}</optgroup>`:''}).join('')}</select></label><p class="discovery-note">Выбирайте любой тип задачи. При уровне «Все» доступны задания любой сложности, а при выборе уровня N доступны задачи с минимальным уровнем до N включительно.</p></details>
+  <details class="discovery-catalog"><summary>Каталог заданий: выбрать конкретный тип</summary><label for="template-picker" class="discovery-field"><span>Тип задания</span><select id="template-picker" class="group-select"><option value="">Выберите задачу из списка</option>${STUDY_AREAS.filter(a=>a.id!=='all').map(a=>{const items=availableTemplates().filter(t=>t.area===a.id);return items.length?`<optgroup label="${escape(a.name)}">${items.map(t=>`<option value="${escape(t.id)}" ${app.templateId===t.id?'selected':''}>${escape(t.skill||t.id)} · уровень ${t.min}+</option>`).join('')}</optgroup>`:''}).join('')}</select></label><p class="discovery-note">Выбирайте любой тип задачи. При уровне «Все» доступны задания любой сложности, а при выборе уровня N доступны задачи с минимальным уровнем до N включительно.</p></details></div></details>
+  <button type="button" class="button secondary random-exercise" id="random-exercise" title="Новая случайная задача по выбранным фильтрам">${uiIcon('shuffle')} <span>Новая задача</span></button>
  </section>
- <button type="button" class="button primary random-exercise quick-random-exercise" id="quick-random-exercise" aria-label="Открыть следующую случайную задачу по текущим фильтрам" title="Следующая случайная задача · текущие фильтры" hidden>${uiIcon('shuffle')} <span>Случайная задача</span></button>
- <section class="workspace"><div class="task-paper"><div class="task-header" tabindex="-1"><div class="task-topline"><span class="task-kicker">ЗАДАНИЕ · ${escape(t?.short || 'ФИНАНСЫ')}</span><span class="task-serial">Вариант #${String(app.seed).slice(-6).padStart(6, '0')}</span></div><h2>${escape(e.title)}</h2><div class="task-meta"><span>Уровень ${app.level}</span><i></i><span>${e.questions.length} ${e.questions.length === 1 ? 'вопрос' : e.questions.length < 5 ? 'вопроса' : 'вопросов'}</span><i></i><span>${escape(e.skill || 'Финансы')}</span></div></div><form id="exercise-form" class="task-body"><h3 class="task-story-heading">Условие</h3>${storyHtml(e.story)}<div class="sub-heading">Ваше решение</div>${guided ? `<div class="guided-head" id="guided-head"><div><strong id="guided-title">Этап 1 из ${e.questions.length}</strong><span id="guided-detail">Ответы сохраняются при переходе между этапами</span></div><button type="button" class="guided-toggle" id="show-all-steps">Показать все этапы</button></div><div class="guided-track" id="guided-track" aria-hidden="true"><span id="guided-progress"></span></div>` : ''}<div class="fields">${fields}</div><div id="exercise-result" aria-live="polite"></div><div id="hint-place"></div><div id="solution-place"></div><div class="action-row task-actions" role="group" aria-label="Действия с задачей"><div class="task-actions-aux"><button type="button" class="button ghost" id="hint-btn" aria-expanded="${app.hint}">${uiIcon('bulb')} Подсказка</button><button type="button" class="button ghost" id="share-btn">${uiIcon('share')} Поделиться</button></div><div class="task-actions-main">${guided ? `<div class="guided-nav" id="guided-nav"><button type="button" class="button secondary" id="step-prev">← Назад</button><button type="button" class="button secondary" id="step-next">Далее →</button></div>` : ''}<button type="button" class="button secondary" id="random-task-bottom" title="Новая задача из текущих фильтров без изменения статистики">${uiIcon('shuffle')} Случайная задача</button><button type="button" class="button secondary" id="skip-task">Пропустить</button><button type="submit" class="button primary" id="check-btn">Проверить →</button></div></div></form><div class="task-source">ТЕМА: ${escape(e.areaName || 'Финансы')} · МАТЕРИАЛ: ${escape(e.source || 'Учебные материалы')} ${e.taxPolicy ? '· ставки по ' + escape(e.taxPolicy) : ''}</div></div>
+ <button type="button" class="button secondary random-exercise quick-random-exercise" id="quick-random-exercise" aria-label="Открыть следующую случайную задачу по текущим фильтрам" title="Следующая случайная задача · текущие фильтры" hidden>${uiIcon('shuffle')} <span>Новая задача</span></button>
+ <section class="workspace"><div class="task-paper"><div class="task-header" tabindex="-1"><div class="task-topline"><span class="task-kicker">ЗАДАНИЕ · ${escape(t?.short || 'ФИНАНСЫ')}</span><span class="task-serial">Вариант #${String(app.seed).slice(-6).padStart(6, '0')}</span></div><h2>${escape(e.title)}</h2><div class="task-meta"><span>Уровень ${app.level}</span><i></i><span>${e.questions.length} ${e.questions.length === 1 ? 'вопрос' : e.questions.length < 5 ? 'вопроса' : 'вопросов'}</span><i></i><span>${escape(e.skill || 'Финансы')}</span></div></div><form id="exercise-form" class="task-body"><h3 class="task-story-heading">Условие</h3>${storyHtml(e.story)}<div class="sub-heading">Ваше решение</div>${guided ? `<div class="guided-head" id="guided-head"><div><strong id="guided-title">Этап 1 из ${e.questions.length}</strong><span id="guided-detail">Ответы сохраняются при переходе между этапами</span></div><button type="button" class="guided-toggle" id="show-all-steps">Показать все этапы</button></div><div class="guided-track" id="guided-track" aria-hidden="true"><span id="guided-progress"></span></div>` : ''}<div class="fields">${fields}</div><div id="exercise-result" aria-live="polite"></div><div id="hint-place"></div><div id="solution-place"></div><div class="action-row task-actions" role="group" aria-label="Действия с задачей"><div class="task-actions-aux"><button type="button" class="button ghost" id="hint-btn" aria-expanded="${app.hint}">${uiIcon('bulb')} Подсказка</button></div><div class="task-actions-main">${guided ? `<div class="guided-nav" id="guided-nav"><button type="button" class="button secondary" id="step-prev">← Назад</button><button type="button" class="button secondary" id="step-next">Далее →</button></div>` : ''}<button type="button" class="button secondary" id="random-task-bottom" title="Новая задача без учета пропуска">${uiIcon('shuffle')} Новая задача</button><button type="button" class="button secondary" id="skip-task" title="Отметить пропуск без снижения точности">Пропустить</button><button type="submit" class="button primary" id="check-btn">Проверить →</button></div></div></form><div class="task-source"><span>Тема: ${escape(e.areaName || 'Финансы')} · Источник: ${escape(e.source || 'Учебные материалы')} ${e.taxPolicy ? '· ставки по ' + escape(e.taxPolicy) : ''}</span><button type="button" class="button ghost" id="share-btn">${uiIcon('share')} Поделиться задачей</button></div></div>
  <aside class="assist-column" aria-label="Результаты решения задач">
-    <section class="assist-card assist-overview">
-      <h3>Ваши результаты</h3>
+    <details class="assist-card assist-overview focus-settings" id="practice-stats" ${practiceStatsOpen?'open':''}>
+      <summary><span class="focus-summary-copy"><strong>Результаты тренировки</strong><small>Решенные задачи и точность</small></span></summary>
       <div class="assist-list">
-        <div><span>Решено задач</span><b>${stats.solved}</b></div>
-        <div><span>Точность ответов</span><b>${stats.total ? total + '%' : 'Нет данных'}</b></div>
-        <div><span>Без ошибок</span><b>${stats.perfect}</b></div>
-        <div><span>На повторение</span><b>${stats.retry.length}</b></div>
+        <div><span>Решено задач</span><b data-practice-stat="solved">${stats.solved}</b></div>
+        <div><span>Точность ответов</span><b data-practice-stat="accuracy">${stats.total ? total + '%' : 'Нет данных'}</b></div>
+        <div><span>Без ошибок</span><b data-practice-stat="perfect">${stats.perfect}</b></div>
+        <div><span>На повторение</span><b data-practice-stat="retry">${stats.retry.length}</b></div>
       </div>
-      ${!stats.total?'<p class="assist-empty">Точность появится после проверки первого решения.</p>':''}
-    </section></aside></section>`;
+      <p class="assist-empty" ${stats.total?'hidden':''}>Точность появится после проверки первого решения.</p>
+    </details></aside></section>`;
   $('#content').querySelector('.control-strip').insertAdjacentHTML('beforebegin',practiceTabs());
+  const filters=$('#practice-filters'),practiceStats=$('#practice-stats');
+  filters.addEventListener('toggle',()=>{if(filters.isConnected)practiceFiltersOpen=filters.open;});
+  practiceStats.addEventListener('toggle',()=>{if(practiceStats.isConnected)practiceStatsOpen=practiceStats.open;});
   const areaOptions=buildFilterOptions(STUDY_AREAS,TEMPLATE_CATALOG,'area',{topic:app.topic,level:app.levelFilter});
   const topicOptions=buildFilterOptions(TOPICS,TEMPLATE_CATALOG,'topic',{area:app.area,level:app.levelFilter});
   const areaPicker=bindFilterSearch({root:$('#area-picker'),trigger:$('#area-filter'),panel:$('#area-filter-panel'),input:$('#area-search'),list:$('#area-search-results'),options:areaOptions,escape,onPick:id=>{
     app.area=id;
     if(!practicePool(TEMPLATE_CATALOG,{area:app.area,topic:app.topic,level:app.levelFilter}).length)app.topic='all';
-    app.templateId=null;nextExercise();
+    app.templateId=null;nextExercise();$('#area-filter')?.focus({preventScroll:true});
   }});
   const topicPicker=bindFilterSearch({root:$('#topic-picker'),trigger:$('#topic-filter'),panel:$('#topic-filter-panel'),input:$('#topic-search'),list:$('#topic-search-results'),options:topicOptions,escape,onPick:id=>{
     app.topic=id;
     if(!practicePool(TEMPLATE_CATALOG,{area:app.area,topic:app.topic,level:app.levelFilter}).length)app.area='all';
-    app.templateId=null;nextExercise();
+    app.templateId=null;nextExercise();$('#topic-filter')?.focus({preventScroll:true});
   }});
   const levelOptions=[{id:'all',name:'Все уровни (1–4)'},...LEVELS.map(l=>({id:String(l.id),name:'До уровня '+l.id+' · '+l.title}))].map(item=>({...item,count:practicePool(TEMPLATE_CATALOG,{area:app.area,topic:app.topic,level:item.id}).length}));
   const levelPicker=bindFilterSearch({root:$('#level-picker'),trigger:$('#level-filter'),panel:$('#level-filter-panel'),input:$('#level-search'),list:$('#level-search-results'),options:levelOptions,escape,onPick:id=>{
-    app.levelFilter=id;app.templateId=null;nextExercise();
+    app.levelFilter=id;app.templateId=null;nextExercise();$('#level-filter')?.focus({preventScroll:true});
   }});
   disposePracticeFilters=()=>{areaPicker.dispose();topicPicker.dispose();levelPicker.dispose();disposeQuickNavigation();};
   const goToRandomExercise=()=>{nextExercise();focusTaskHeader();};
@@ -271,8 +286,8 @@ function renderQuiz() {
  if(!app.quiz)newQuiz();
  const item=app.quiz, answered=app.quizResult!==null;
  const analysis=answered?describeQuizAnswer(item,app.quizResult,CONCEPTS):null;
- $('#content').innerHTML=`${pageIntro('02 / ПРОВЕРЬ СЕБЯ','Быстрые тесты','Различайте показатели, операции и методы по финансовому смыслу.','02')}
- <section class="aux-panel quiz-card"><div class="mode-header"><div><h2>Быстрый тест</h2><p>Сначала определите, что именно нужно классифицировать. После ответа получите пояснение.</p></div><span class="badge-soft">${app.quizScore} / ${app.quizAnswered} верно</span></div>
+ $('#content').innerHTML=`${pageIntro('02 / ПРОВЕРЬ СЕБЯ','Быстрые тесты','Выберите ответ. После проверки появится объяснение.','02')}
+ <section class="aux-panel quiz-card"><div class="mode-header"><h2>Проверьте себя</h2><span class="badge-soft">${app.quizScore} / ${app.quizAnswered} верно</span></div>
  <div class="quiz-toolbar"><div class="quiz-modes"><button type="button" class="pill-switch ${app.quizMode==='operations'?'active':''}" data-qmode="operations" aria-pressed="${app.quizMode==='operations'}">Классификация</button><button type="button" class="pill-switch ${app.quizMode==='terms'?'active':''}" data-qmode="terms" aria-pressed="${app.quizMode==='terms'}">Угадай термин</button></div><span>ВОПРОС ${app.quizTotal}</span></div>
  <div class="eyebrow">${item.kind==='operations'?'СИТУАЦИЯ ИЗ ПРАКТИКИ':'ОПРЕДЕЛЕНИЕ ПОНЯТИЯ'}</div>
  <p class="quiz-scenario">${escape(item.scenario)}</p>

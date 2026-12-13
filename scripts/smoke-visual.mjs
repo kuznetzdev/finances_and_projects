@@ -26,7 +26,12 @@ try{
  assert.equal(await page.locator('.hero-index').count(),0,'decorative hero index must not consume workspace');
  assert.equal(await page.locator('.page-intro h1').innerText(),'Финансовые задачи');
  assert.equal(await page.locator('#side-accuracy').innerText(),'Нет данных','no completed answers must not be displayed as 0% accuracy');
+ assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),false,'filters start collapsed');
+ assert.equal(await page.locator('#area-filter').isVisible(),false);
+ assert.equal(await page.locator('#practice-stats').evaluate(el=>el.open),false,'practice statistics start collapsed');
+ await page.locator('#practice-stats summary').click();
  assert.equal(await page.locator('.assist-overview .assist-empty').isVisible(),true);
+ await page.locator('#practice-stats summary').click();
  assert.ok((await page.locator('.task-header').boundingBox()).y<850,'task must be reachable without lengthy scrolling');
  assert.equal(await page.locator('.task-story-heading').innerText(),'Условие');
  const simpleHeader=await page.locator('.task-header').evaluate(el=>({background:getComputedStyle(el).backgroundColor,decoration:getComputedStyle(el,'::after').display}));
@@ -42,6 +47,7 @@ try{
  assert.equal(await page.locator('.tour-dialog').getAttribute('aria-modal'),'true');
  await page.locator('#tour-next').click();
  assert.match(await page.locator('#tour-title').innerText(),/Направление и тема/);
+ assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),true,'tour reveals filters');
  await page.locator('#tour-back').click();
  assert.match(await page.locator('#tour-title').innerText(),/Разделы обучения/);
  await page.keyboard.press('Escape');
@@ -68,6 +74,7 @@ try{
  assert.ok(await page.locator('#area-search-results [data-option-id="capital"]').count()>0,'CAPM must locate financing');
  await page.locator('#area-search-results [data-option-id="capital"]').click();
  assert.equal(new URL(page.url()).searchParams.get('area'),'capital');
+ assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),true,'filter choices preserve disclosure state');
  assert.equal(await page.locator('#area-filter').getAttribute('aria-expanded'),'false');
  await page.locator('#topic-filter').click();
  assert.equal(await page.locator('#topic-search-results [role="option"]').count(),9,'full topics before typing');
