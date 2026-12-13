@@ -19,6 +19,19 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
+      - name: Temporary source snapshot for offline verification
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-review-snapshot
+          retention-days: 1
+          path: |
+            site/
+            scripts/
+            tests/
+            docs/
+            package.json
+            README.md
+            LICENSE
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
