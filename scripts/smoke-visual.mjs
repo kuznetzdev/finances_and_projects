@@ -53,7 +53,13 @@ try{
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('.tour-dialog').count(),0);
  assert.equal(await page.locator('#tour-toggle').getAttribute('aria-expanded'),'false');
+ assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),false,'Escape restores settings collapsed by default');
  await page.screenshot({path:'artifacts/workbench-practice-desktop.png',fullPage:true});
+ await page.locator('#practice-filters summary').click();
+ await page.locator('#tour-toggle').click();
+ await page.locator('#tour-next').click();
+ await page.locator('#tour-close').click();
+ assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),true,'tour preserves settings the user had already opened');
  assert.equal(await page.locator('#area-filter').evaluate(el=>el.tagName),'BUTTON','area picker must not use native select');
  assert.equal(await page.locator('#topic-filter').evaluate(el=>el.tagName),'BUTTON','topic picker must not use native select');
  await page.locator('#area-filter').click();
@@ -227,6 +233,12 @@ try{
  assert.equal(await mob.locator('#tour-next').innerText(),'Завершить');
  await mob.locator('#tour-next').click();
  assert.equal(await mob.locator('.tour-dialog').count(),0);
+ assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),false,'finishing the tour restores the compact mobile workspace');
+ assert.equal(await mob.locator('#tour-toggle').evaluate(el=>el===document.activeElement),true,'tour restores keyboard focus');
+ const afterTourTask=await mob.locator('.task-header h2').boundingBox();
+ const afterTourDock=await mob.locator('#mobile-navigation').boundingBox();
+ assert.ok(afterTourTask.y>=0&&afterTourTask.y+afterTourTask.height<=afterTourDock.y,'task title remains above the dock after the tour '+JSON.stringify({afterTourTask,afterTourDock}));
+ await mob.locator('#practice-filters > summary').click();
  assert.equal(await mob.locator('#level-filter').evaluate(el=>el.tagName),'BUTTON');
  await mob.locator('#level-filter').click();
  assert.equal(await mob.locator('#level-search-results [role="option"]').count(),5);
@@ -234,7 +246,7 @@ try{
  await mob.locator('#level-search').press('Enter');
  assert.equal(await mob.locator('#level-filter-panel').isVisible(),false);
  assert.equal(await mob.locator('#side-accuracy').isVisible(),false,'sidebar is hidden on mobile');
- assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),true,'tour and filter selection keep settings accessible');
+ assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),true,'explicitly opened settings stay accessible after filter selection');
  await mob.locator('#practice-filters > summary').click();
  await mob.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  assert.equal(await mob.locator('#practice-filters').evaluate(el=>el.open),false);

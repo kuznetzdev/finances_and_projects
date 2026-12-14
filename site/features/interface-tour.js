@@ -13,6 +13,8 @@ export const TOUR_STEPS=[
 export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
  if(!trigger||!Array.isArray(steps)||!steps.length)throw new TypeError('A tour trigger and nonempty steps are required');
  let index=-1,previousFocus=null,shield=null,spotlight=null,dialog=null;
+ let previousScroll={left:0,top:0};
+ const openedDisclosures=new Set();
  const active=()=>index>=0;
  const findTarget=()=>{
   const step=steps[index];
@@ -36,7 +38,10 @@ export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
  const reveal=()=>{
   const target=findTarget();
   if(!target)return;
-  const disclosure=target.closest('details');if(disclosure&&target!==disclosure&&!target.closest('summary'))disclosure.open=true;
+  const disclosure=target.closest('details');
+  if(disclosure&&target!==disclosure&&!target.closest('summary')&&!disclosure.open){
+   openedDisclosures.add(disclosure);disclosure.open=true;
+  }
   target.scrollIntoView({block:'center',behavior:'instant'});
   window.requestAnimationFrame(position);
  };
@@ -68,12 +73,16 @@ export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
   document.removeEventListener('keydown',onKey,true);
   window.removeEventListener('resize',reposition);
   window.removeEventListener('scroll',reposition,true);
+  for(const disclosure of openedDisclosures)if(disclosure.isConnected)disclosure.open=false;
+  openedDisclosures.clear();
   trigger.setAttribute('aria-expanded','false');
   (previousFocus?.isConnected?previousFocus:trigger).focus({preventScroll:true});
+  window.scrollTo({...previousScroll,behavior:'instant'});
  };
  const start=()=>{
   if(active()){close();return;}
   previousFocus=document.activeElement;
+  previousScroll={left:window.scrollX,top:window.scrollY};
   index=0;
   shield=document.createElement('div');shield.className='tour-shield';shield.setAttribute('aria-hidden','true');
   spotlight=document.createElement('div');spotlight.className='tour-spotlight';spotlight.setAttribute('aria-hidden','true');
