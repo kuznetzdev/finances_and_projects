@@ -228,7 +228,10 @@ try{
  assert.equal(await page.locator('.case-code').innerText(),'RO02');
  assert.match(await page.locator('.case-condition').innerText(),/переключ/);
  assert.equal(await page.locator('#bank-group').inputValue(),'Реальные опционы · видеолекция');
+ assert.equal(await page.locator('#bank-filters').evaluate(el=>el.open),false,'bank starts with task selection collapsed');
+ await page.locator('#bank-filters summary').click();
  await page.locator('#bank-group').selectOption('Реальные опционы · видеолекция');
+ assert.equal(await page.locator('#bank-filters').evaluate(el=>el.open),true,'bank preserves disclosure on selection');
  assert.equal(await page.locator('#bank-select option').count(),4);
  // Search the actual problem text, not only title metadata.
  await page.locator('#bank-group').selectOption('Все направления');
@@ -273,6 +276,7 @@ try{
  assert.equal(await page.locator('#bank-match-count').innerText(),'68 найдено по фильтру');
  const examOptions=await page.locator('#bank-select option').evaluateAll(options=>options.map(x=>x.value));
  assert.ok(examOptions.every(id=>/^(ZACHET50|PREP26)-/.test(id)),'exam collection only includes preparation tasks');
+ await page.locator('#bank-filters summary').click();
  await page.locator('#bank-select').selectOption('PREP26-13');
  assert.equal(await page.locator('.case-code').innerText(),'PREP26-13');
  assert.match(page.url(),/collection=exam/);
@@ -283,6 +287,7 @@ try{
   page.waitForURL(url=>url.searchParams.get('collection')==='all',{waitUntil:'domcontentloaded'}),
   page.locator('[data-case-collection="all"]').click()
  ]);
+ await page.locator('#bank-filters summary').click();
  await page.locator('#bank-select').waitFor({state:'visible'});
  assert.equal(await page.locator('#bank-select option').count(),179,'all collection restores all bank tasks');
  assert.equal(await page.locator('[data-case-collection="all"]').getAttribute('aria-current'),'true');

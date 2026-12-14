@@ -44,6 +44,8 @@ jobs:
         run: node scripts/smoke-lecture-cases.mjs
       - name: Every fixed case and every exam checkpoint in Chromium
         run: node scripts/smoke-all-casebook.mjs
+      - name: Static search, offline queries and latency (desktop and mobile)
+        run: node scripts/smoke-search.mjs
       - name: Attach UI screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -56,8 +58,6 @@ jobs:
             artifacts/fixed-math-audit.json
             artifacts/generator-distributions.json
             artifacts/generator-distributions.md
-            artifacts/paradoxes-*.png
-            artifacts/visual-*.png
-            artifacts/lecture-*.png
-            artifacts/exam-*.png
+            artifacts/search-performance.json
+            artifacts/*.png
           if-no-files-found: ignore

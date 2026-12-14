@@ -44,6 +44,7 @@ jobs:
           node scripts/smoke-visual.mjs
           node scripts/smoke-lecture-cases.mjs
           node scripts/smoke-all-casebook.mjs
+          node scripts/smoke-search.mjs
       - name: Attach preflight report and visual evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -56,6 +57,7 @@ jobs:
             artifacts/fixed-math-audit.json
             artifacts/generator-distributions.json
             artifacts/generator-distributions.md
+            artifacts/search-performance.json
             artifacts/*.png
           if-no-files-found: ignore
 

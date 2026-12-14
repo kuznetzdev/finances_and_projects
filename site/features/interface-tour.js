@@ -1,18 +1,20 @@
 /** Guided, opt-in tour of the actual learning controls. Does not store or alter task answers. */
 export const TOUR_STEPS=[
  {title:'Разделы обучения',text:'Задачи, тесты, Корпфин (подготовка к зачету), карточки, парадоксы, словарь и прогресс. На телефоне часть разделов находится в меню «Ещё».',desktop:'#desktop-navigation',mobile:'#mobile-navigation'},
- {title:'Направление и тема',text:'Выберите раздел программы и нужную тему. Поиск понимает названия и сокращения, например DCF или WACC.',desktop:'#area-filter'},
+ {title:'Направление и тема',text:'Раскройте «Настроить подборку», чтобы выбрать направление и тему. Поиск понимает сокращения, например DCF или WACC.',desktop:'#area-filter'},
  {title:'Сложность',text:'«Все уровни» открывает весь доступный набор. «До уровня N» включает задачи уровней от 1 до N.',desktop:'#level-filter'},
  {title:'Новая случайная задача',text:'Эта кнопка создаёт другой вариант по выбранным фильтрам. Ниже по странице доступен такой же быстрый переход.',desktop:'#random-exercise'},
  {title:'Условие задачи',text:'Здесь исходные данные, условия и проверяемые допущения. Сначала прочитайте, что требуется вычислить.',desktop:'.task-header'},
  {title:'Ваш ответ',text:'Введите решение по шагам. Подсказка помогает выбрать метод, а проверка показывает результат и подробный разбор.',desktop:'.task-body .fields'},
  {title:'Действия с задачей',text:'Здесь можно проверить ответ, открыть подсказку, поделиться задачей или перейти к следующей. Пропуск не ухудшает точность.',desktop:'.task-actions'},
- {title:'Где смотреть результат',text:'Статистика появляется после решений. Общие результаты и задачи на повторение собраны в разделе «Прогресс».',desktop:'.assist-overview',mobile:'#mobile-navigation [data-page="progress"]'},
+ {title:'Где смотреть результат',text:'Раскройте «Результаты тренировки» под задачей или откройте раздел «Прогресс», чтобы повторить ошибки.',desktop:'.assist-overview',mobile:'#mobile-navigation [data-page="progress"]'},
  {title:'Настройки и повтор экскурсии',text:'Тему можно переключать здесь. Соседняя кнопка «Экскурсия» повторно запускает этот обзор в любой момент.',desktop:'#theme-toggle'}
 ];
 export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
  if(!trigger||!Array.isArray(steps)||!steps.length)throw new TypeError('A tour trigger and nonempty steps are required');
  let index=-1,previousFocus=null,shield=null,spotlight=null,dialog=null;
+ let previousScroll={left:0,top:0};
+ const openedDisclosures=new Set();
  const active=()=>index>=0;
  const findTarget=()=>{
   const step=steps[index];
@@ -36,6 +38,10 @@ export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
  const reveal=()=>{
   const target=findTarget();
   if(!target)return;
+  const disclosure=target.closest('details');
+  if(disclosure&&target!==disclosure&&!target.closest('summary')&&!disclosure.open){
+   openedDisclosures.add(disclosure);disclosure.open=true;
+  }
   target.scrollIntoView({block:'center',behavior:'instant'});
   window.requestAnimationFrame(position);
  };
@@ -67,12 +73,16 @@ export function createInterfaceTour({trigger,steps=TOUR_STEPS}={}){
   document.removeEventListener('keydown',onKey,true);
   window.removeEventListener('resize',reposition);
   window.removeEventListener('scroll',reposition,true);
+  for(const disclosure of openedDisclosures)if(disclosure.isConnected)disclosure.open=false;
+  openedDisclosures.clear();
   trigger.setAttribute('aria-expanded','false');
   (previousFocus?.isConnected?previousFocus:trigger).focus({preventScroll:true});
+  window.scrollTo({...previousScroll,behavior:'instant'});
  };
  const start=()=>{
   if(active()){close();return;}
   previousFocus=document.activeElement;
+  previousScroll={left:window.scrollX,top:window.scrollY};
   index=0;
   shield=document.createElement('div');shield.className='tour-shield';shield.setAttribute('aria-hidden','true');
   spotlight=document.createElement('div');spotlight.className='tour-spotlight';spotlight.setAttribute('aria-hidden','true');

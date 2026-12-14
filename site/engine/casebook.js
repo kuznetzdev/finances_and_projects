@@ -24,12 +24,17 @@ const CASE_CHECKPOINTS={...SOURCE_CHECKPOINTS,...LECTURE_CHECKPOINTS,...CAPITAL_
 import {chooseFresh,recordRecent} from './scheduler.js';
 export const CASE_GROUPS=['Все направления',...new Set(CASE_BANK.map(x=>x.group))];
 export const CASE_BY_ID=new Map(CASE_BANK.map(c=>[c.id,c]));
-const searchText=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
-// Cached once: include task conditions as well as titles so topic searches find the actual assignment.
-const SEARCH_INDEX=new Map(CASE_BANK.map(x=>[x.id,searchText([x.id,x.title,x.topic,x.group,x.conditionHtml.replace(/<[^>]*>/g,' ')].join(' '))]));
+import {createSearchIndex} from './search.js';
+export const caseSearchDocument = item => ({
+ id:item.id, title:item.title, topic:[item.topic,item.group].join(' '), body:item.conditionHtml,
+ kind:'bank', group:item.group, exam:/^(?:ZACHET50|PREP26)-/.test(item.id),
+ number:item.id.startsWith('ZACHET50-')?Number(item.id.split('-')[1]):null
+});
+const SEARCH_INDEX=createSearchIndex(CASE_BANK.map(caseSearchDocument));
 export function availableCases(group='Все направления',query=''){
- const q=searchText(query);
- return CASE_BANK.filter(x=>(group==='Все направления'||x.group===group)&&(!q||SEARCH_INDEX.get(x.id).includes(q)));
+ const inGroup=item=>group==='Все направления'||item.group===group;
+ if(!String(query??'').trim())return CASE_BANK.filter(inGroup);
+ return SEARCH_INDEX.search(query,{accept:inGroup}).map(hit=>CASE_BY_ID.get(hit.document.id));
 }
 export function nextCase(history=[],group='Все направления',random=Math.random,query=''){
  const pool=availableCases(group,query);

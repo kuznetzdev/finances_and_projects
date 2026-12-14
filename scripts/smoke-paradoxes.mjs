@@ -81,8 +81,10 @@ try{
  assert.equal(await page.locator('#quick-random-exercise').count(),1);
  assert.equal(await page.locator('#random-task-bottom').count(),1);
  await page.goto(HOST+'?page=practice&topic=valuation&level=4&template=dcf-two-stage&seed=123',{waitUntil:'networkidle'});
- await page.setViewportSize({width:1440,height:260});
- await page.locator('.task-header').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ // Expand the task before testing a constrained viewport, while its control is reachable.
+ await page.locator('#show-all-steps').click();
+ await page.setViewportSize({width:1440,height:180});
+ await page.evaluate(()=>window.scrollTo({top:scrollY+document.querySelector('#random-exercise').getBoundingClientRect().bottom+12,behavior:'instant'}));
  await page.waitForTimeout(120);
  const shortcutMetrics=await page.evaluate(()=>{
   const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom)};};
@@ -137,8 +139,10 @@ try{
  await mobilePage.locator('.mobile-navigation > [data-page="practice"]').click();
  assert.equal(await mobilePage.locator('#random-task-bottom').count(),1);
  await mobilePage.goto(HOST+'?page=practice&topic=valuation&level=4&template=dcf-two-stage&seed=123',{waitUntil:'networkidle'});
- await mobilePage.setViewportSize({width:360,height:260});
- await mobilePage.locator('.task-header').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ // Expand the task before testing a constrained viewport, while its control is reachable.
+ await mobilePage.locator('#show-all-steps').click();
+ await mobilePage.setViewportSize({width:360,height:180});
+ await mobilePage.evaluate(()=>window.scrollTo({top:scrollY+document.querySelector('#random-exercise').getBoundingClientRect().bottom+12,behavior:'instant'}));
  await mobilePage.waitForTimeout(120);
  const mobileShortcutMetrics=await mobilePage.evaluate(()=>{
   const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:Math.round(r.top),bottom:Math.round(r.bottom)};};
@@ -149,6 +153,7 @@ try{
  const mobileSerial=await mobilePage.locator('.task-serial').innerText();
  await mobilePage.locator('#quick-random-exercise').click();
  assert.notEqual(await mobilePage.locator('.task-serial').innerText(),mobileSerial);
+ await mobilePage.setViewportSize({width:360,height:780});
  await mobilePage.locator('#random-task-bottom').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
  await mobilePage.waitForTimeout(100);
  assert.equal(await mobilePage.locator('#quick-random-exercise').isVisible(),false,'floating shortcut should hide when mobile footer action is reachable');
