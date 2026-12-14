@@ -55,7 +55,7 @@ try{
  assert.equal(await page.locator('#tour-toggle').getAttribute('aria-expanded'),'false');
  assert.equal(await page.locator('#practice-filters').evaluate(el=>el.open),false,'Escape restores settings collapsed by default');
  await page.screenshot({path:'artifacts/workbench-practice-desktop.png',fullPage:true});
- await page.locator('#practice-filters summary').click();
+ await page.locator('#practice-filters > summary').click();
  await page.locator('#tour-toggle').click();
  await page.locator('#tour-next').click();
  await page.locator('#tour-close').click();
